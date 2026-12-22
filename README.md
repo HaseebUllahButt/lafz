@@ -42,4 +42,18 @@ The full pipeline takes about five hours on a T4. The seed is 417, and both Qwen
 
 ## Results
 
-See `results/` and `report/`.
+- **Live demo:** https://lafz.130-210-33-163.sslip.io
+- **Weights:** https://www.kaggle.com/models/justletmehaveaname/lafz-qwen2-5-0-5b (variations `two-stage`, `direct` and `cpt`)
+- **Report:** [`report/report.pdf`](report/report.pdf)
+
+| Model | Urdu test PPL | English test PPL | Judge score (Claude / GPT, out of 120) |
+|---|---:|---:|---:|
+| Qwen2.5-0.5B (base) | 28.52 | 27.62 | 10 / 14 |
+| Qwen2.5-0.5B-Instruct | 35.19 | 30.70 | 25 / 26 |
+| SFT only (direct) | 22.59 | 37.50 | 65 / 64 |
+| **Lafz (CPT then SFT)** | **17.57** | 34.76 | 65 / 64 |
+
+- **Question 1 (Urdu share):** more Urdu always gives better Urdu. English only suffers when the English replay buffer is removed completely. Our 75/25 mix keeps 96% of the Urdu gain without hurting English.
+- **Question 2 (CPT then SFT, or SFT only):** CPT then SFT is clearly better on perplexity in both languages. Judged answer quality is a tie on our 60 prompts.
+
+Details, charts and failure cases are in the report.

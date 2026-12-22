@@ -11,8 +11,8 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
 
 MODELS = {
-    "Lafz (reading + instructions)": os.environ.get("TWO_STAGE_REPO", "HaseebUllahButt/lafz-qwen2.5-0.5b"),
-    "Instructions only (no Urdu reading)": os.environ.get("DIRECT_REPO", "HaseebUllahButt/lafz-qwen2.5-0.5b-direct"),
+    "Lafz (reading + instructions)": os.environ.get("TWO_STAGE_REPO", "two-stage"),
+    "Instructions only (no Urdu reading)": os.environ.get("DIRECT_REPO", "direct"),
     "Qwen2.5-0.5B-Instruct (official)": "Qwen/Qwen2.5-0.5B-Instruct",
 }
 END = [151645, 151643]  # <|im_end|> and <|endoftext|>

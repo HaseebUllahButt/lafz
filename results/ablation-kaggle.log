@@ -1,0 +1,108 @@
+[{"stream_name":"stderr","time":15.938378421,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":15.938447305,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":15.93845372,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":15.938458158,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":15.93846303,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":37.187426073,"data":"\rFetching 7 files:   0%|          | 0/7 [00:00\u003c?, ?it/s]\rFetching 7 files:  14%|█▍        | 1/7 [00:00\u003c00:02,  2.60it/s]\rFetching 7 files:  57%|█████▋    | 4/7 [00:08\u003c00:06,  2.23s/it]\rFetching 7 files: 100%|██████████| 7/7 [00:08\u003c00:00,  1.19s/it]\n"}
+,{"stream_name":"stderr","time":54.646654549,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":54.646691166,"data":"I0000 00:00:1797953188.303533       7 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stdout","time":80.575788002,"data":"Urdu blocks 7332 English blocks 2442\n"}
+,{"stream_name":"stderr","time":83.782317413,"data":"Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.\n"}
+,{"stream_name":"stdout","time":88.318851238,"data":"base {'ur': 28.51566499973235, 'en': 27.614522204752635}\n"}
+,{"stream_name":"stderr","time":96.476209657,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":96.47623866,"data":"I0000 00:00:1797953230.132928      96 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":97.29255888,"data":"Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.\n"}
+,{"stream_name":"stdout","time":100.048630206,"data":"step 0 {'ur': 30.498300635574143, 'en': 25.231807697166186}\n"}
+,{"stream_name":"stdout","time":111.467057429,"data":"step 0/75 loss 2.865 tok/s 2870\n"}
+,{"stream_name":"stdout","time":216.079822026,"data":"eval 9 {'ur': 28.989568195378467, 'en': 25.544529969475413}\n"}
+,{"stream_name":"stdout","time":338.364426318,"data":"eval 18 {'ur': 26.187247034813126, 'en': 26.225509899433995}\n"}
+,{"stream_name":"stdout","time":380.933892826,"data":"step 20/75 loss 2.367 tok/s 2450\n"}
+,{"stream_name":"stdout","time":460.775959984,"data":"eval 27 {'ur': 25.333782777393434, 'en': 26.73945954934258}\n"}
+,{"stream_name":"stdout","time":583.000457974,"data":"eval 36 {'ur': 24.09935923798146, 'en': 27.01407427213936}\n"}
+,{"stream_name":"stdout","time":651.99629958,"data":"step 40/75 loss 2.205 tok/s 2434\n"}
+,{"stream_name":"stdout","time":705.306382398,"data":"eval 45 {'ur': 23.234014010324263, 'en': 27.135346110418812}\n"}
+,{"stream_name":"stdout","time":827.217591589,"data":"eval 54 {'ur': 22.79713060200305, 'en': 27.27766930147156}\n"}
+,{"stream_name":"stdout","time":922.125667849,"data":"step 60/75 loss 2.110 tok/s 2431\n"}
+,{"stream_name":"stdout","time":949.258836852,"data":"eval 63 {'ur': 22.440085788317877, 'en': 27.3141340817098}\n"}
+,{"stream_name":"stdout","time":1071.679365941,"data":"eval 72 {'ur': 22.41545659984262, 'en': 27.30269064201996}\n"}
+,{"stream_name":"stdout","time":1115.554437051,"data":"eval 75 {'ur': 22.276181404417255, 'en': 27.301620878292006}\n"}
+,{"stream_name":"stdout","time":1126.04457179,"data":"RESULT 1.0 {'ur': 21.26882199941258, 'en': 29.750034828507907}\n"}
+,{"stream_name":"stderr","time":1136.253570578,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":1136.253610078,"data":"I0000 00:00:1797954269.910357     117 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":1137.269131445,"data":"Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.\n"}
+,{"stream_name":"stdout","time":1140.077075835,"data":"step 0 {'ur': 30.498300635574143, 'en': 25.231807697166186}\n"}
+,{"stream_name":"stdout","time":1153.280398647,"data":"step 0/75 loss 2.827 tok/s 2482\n"}
+,{"stream_name":"stdout","time":1260.814725863,"data":"eval 9 {'ur': 27.76201055620756, 'en': 24.56414724494414}\n"}
+,{"stream_name":"stdout","time":1383.069807563,"data":"eval 18 {'ur': 27.029730401597426, 'en': 24.630485274270317}\n"}
+,{"stream_name":"stdout","time":1425.659584663,"data":"step 20/75 loss 2.400 tok/s 2410\n"}
+,{"stream_name":"stdout","time":1505.434846168,"data":"eval 27 {'ur': 24.95037630806924, 'en': 24.56828800677935}\n"}
+,{"stream_name":"stdout","time":1627.488520592,"data":"eval 36 {'ur': 24.297721003744474, 'en': 24.07811403987896}\n"}
+,{"stream_name":"stdout","time":1696.136228375,"data":"step 40/75 loss 2.332 tok/s 2416\n"}
+,{"stream_name":"stdout","time":1749.659079966,"data":"eval 45 {'ur': 23.89065990964685, 'en': 24.045111752736727}\n"}
+,{"stream_name":"stdout","time":1871.631814169,"data":"eval 54 {'ur': 23.154935177362585, 'en': 24.1674078591922}\n"}
+,{"stream_name":"stdout","time":1966.359895379,"data":"step 60/75 loss 2.284 tok/s 2419\n"}
+,{"stream_name":"stdout","time":1993.744530475,"data":"eval 63 {'ur': 22.801285330552524, 'en': 23.914343416953027}\n"}
+,{"stream_name":"stdout","time":2115.694989482,"data":"eval 72 {'ur': 22.837053075097003, 'en': 23.80380766503414}\n"}
+,{"stream_name":"stdout","time":2158.798334326,"data":"eval 75 {'ur': 22.705497418517055, 'en': 23.782210580485067}\n"}
+,{"stream_name":"stdout","time":2175.52459022,"data":"RESULT 0.75 {'ur': 21.592142845828562, 'en': 26.665157516644168}\n"}
+,{"stream_name":"stderr","time":2185.153824258,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":2185.15386974,"data":"I0000 00:00:1797955318.810634     138 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":2186.056674325,"data":"Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.\n"}
+,{"stream_name":"stdout","time":2188.834114486,"data":"step 0 {'ur': 30.498300635574143, 'en': 25.231807697166186}\n"}
+,{"stream_name":"stdout","time":2202.042948812,"data":"step 0/75 loss 2.664 tok/s 2481\n"}
+,{"stream_name":"stdout","time":2309.504325472,"data":"eval 9 {'ur': 28.226135692218065, 'en': 24.09305819445155}\n"}
+,{"stream_name":"stdout","time":2432.269779451,"data":"eval 18 {'ur': 26.82477638808463, 'en': 24.20967169996972}\n"}
+,{"stream_name":"stdout","time":2474.889077841,"data":"step 20/75 loss 2.503 tok/s 2406\n"}
+,{"stream_name":"stdout","time":2554.778277576,"data":"eval 27 {'ur': 25.052532548976433, 'en': 24.008837732767493}\n"}
+,{"stream_name":"stdout","time":2676.914720244,"data":"eval 36 {'ur': 24.879049250750143, 'en': 23.936988600855315}\n"}
+,{"stream_name":"stdout","time":2745.625187636,"data":"step 40/75 loss 2.507 tok/s 2413\n"}
+,{"stream_name":"stdout","time":2799.10769559,"data":"eval 45 {'ur': 24.159861036053123, 'en': 23.70616875387961}\n"}
+,{"stream_name":"stdout","time":2921.150336225,"data":"eval 54 {'ur': 23.69306600107928, 'en': 23.78765905662646}\n"}
+,{"stream_name":"stdout","time":3016.078026741,"data":"step 60/75 loss 2.383 tok/s 2416\n"}
+,{"stream_name":"stdout","time":3043.226839953,"data":"eval 63 {'ur': 23.319880050322737, 'en': 23.7841197057988}\n"}
+,{"stream_name":"stdout","time":3165.390582249,"data":"eval 72 {'ur': 23.156819607487876, 'en': 23.706780468691093}\n"}
+,{"stream_name":"stdout","time":3208.446676901,"data":"eval 75 {'ur': 23.093244202618212, 'en': 23.641060832567568}\n"}
+,{"stream_name":"stdout","time":3215.811791905,"data":"RESULT 0.5 {'ur': 22.182447837212614, 'en': 26.432435745200294}\n"}
+,{"stream_name":"stderr","time":3224.605809443,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":3224.605847084,"data":"I0000 00:00:1797956358.262633     159 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":3225.406944992,"data":"Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.\n"}
+,{"stream_name":"stdout","time":3228.176813076,"data":"step 0 {'ur': 30.498300635574143, 'en': 25.231807697166186}\n"}
+,{"stream_name":"stdout","time":3241.251337544,"data":"step 0/75 loss 2.694 tok/s 2506\n"}
+,{"stream_name":"stdout","time":3348.858357679,"data":"eval 9 {'ur': 30.108965523610316, 'en': 23.968715870781224}\n"}
+,{"stream_name":"stdout","time":3471.360477923,"data":"eval 18 {'ur': 27.137995436506333, 'en': 24.324138045100224}\n"}
+,{"stream_name":"stdout","time":3514.163903612,"data":"step 20/75 loss 2.565 tok/s 2406\n"}
+,{"stream_name":"stdout","time":3594.07318206,"data":"eval 27 {'ur': 26.457402342231276, 'en': 24.036721051032277}\n"}
+,{"stream_name":"stdout","time":3716.948536714,"data":"eval 36 {'ur': 25.89893400020508, 'en': 23.979934760711384}\n"}
+,{"stream_name":"stdout","time":3786.680891578,"data":"step 40/75 loss 2.509 tok/s 2406\n"}
+,{"stream_name":"stdout","time":3840.134106113,"data":"eval 45 {'ur': 25.552497311749864, 'en': 23.90809525367197}\n"}
+,{"stream_name":"stdout","time":3962.871007569,"data":"eval 54 {'ur': 24.971838287873243, 'en': 23.745556090663936}\n"}
+,{"stream_name":"stdout","time":4058.884313718,"data":"step 60/75 loss 2.529 tok/s 2406\n"}
+,{"stream_name":"stdout","time":4086.21129517,"data":"eval 63 {'ur': 24.775593940122054, 'en': 23.680438070199173}\n"}
+,{"stream_name":"stdout","time":4209.501086851,"data":"eval 72 {'ur': 24.75661623658433, 'en': 23.598227096332312}\n"}
+,{"stream_name":"stdout","time":4253.761759521,"data":"eval 75 {'ur': 24.499347044173273, 'en': 23.581700695986164}\n"}
+,{"stream_name":"stdout","time":4261.817012139,"data":"RESULT 0.25 {'ur': 23.226542072032743, 'en': 26.530169347244943}\n"}
+,{"stream_name":"stdout","time":4261.912212932,"data":"{\n"}
+,{"stream_name":"stdout","time":4261.912239277,"data":" \"1.0\": {\n"}
+,{"stream_name":"stdout","time":4261.912244964,"data":"  \"ur\": 21.26882199941258,\n"}
+,{"stream_name":"stdout","time":4261.912250223,"data":"  \"en\": 29.750034828507907\n"}
+,{"stream_name":"stdout","time":4261.912276691,"data":" },\n"}
+,{"stream_name":"stdout","time":4261.912281607,"data":" \"0.75\": {\n"}
+,{"stream_name":"stdout","time":4261.912286088,"data":"  \"ur\": 21.592142845828562,\n"}
+,{"stream_name":"stdout","time":4261.91229067,"data":"  \"en\": 26.665157516644168\n"}
+,{"stream_name":"stdout","time":4261.912309218,"data":" },\n"}
+,{"stream_name":"stdout","time":4261.912311894,"data":" \"0.5\": {\n"}
+,{"stream_name":"stdout","time":4261.912314257,"data":"  \"ur\": 22.182447837212614,\n"}
+,{"stream_name":"stdout","time":4261.912316588,"data":"  \"en\": 26.432435745200294\n"}
+,{"stream_name":"stdout","time":4261.912318994,"data":" },\n"}
+,{"stream_name":"stdout","time":4261.91232123,"data":" \"0.25\": {\n"}
+,{"stream_name":"stdout","time":4261.912323568,"data":"  \"ur\": 23.226542072032743,\n"}
+,{"stream_name":"stdout","time":4261.912325951,"data":"  \"en\": 26.530169347244943\n"}
+,{"stream_name":"stdout","time":4261.912328381,"data":" }\n"}
+,{"stream_name":"stdout","time":4261.912330654,"data":"}\n"}
+,{"stream_name":"stderr","time":4266.827990405,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4266.828046407,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4267.044637455,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4267.044664746,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4267.866402931,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4268.392542023,"data":"[NbConvertApp] Writing 315665 bytes to __results__.html\n"}
+]
