@@ -10,16 +10,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Palette taken from Mughal manuscripts and abri (marbled) endpapers:
-   lapis #1d3c8f, ink #142a66, saffron #e3a03a, rose #c4566a, porcelain #f4f6fa */
+/* Muted analogous palette (slate blue to sage), even lightness steps, low saturation:
+   ink #23303f, dusk #4a6075, sea #6f8f8c, sage #a7b8a3, mist #dfe5e3, paper #f3f4f2 */
 :root {
-  --bg: #f4f6fa; --text: #12182b; --text-2: #5b6478; --line: #d9dee8; --field: #ffffff;
-  --lapis: #b06d0c; --me: #e3a03a; --on-me: #1f1503; --them: #ffffff; --nav: rgba(244, 246, 250, .78);
+  --bg: #f3f4f2; --text: #1c242c; --text-2: #66717a; --line: #d9dfdc; --field: #ffffff;
+  --lapis: #4a6075; --me: #23303f; --on-me: #f3f4f2; --mine: #e3e9e6; --on-mine: #1c242c; --them: #ffffff; --nav: rgba(243, 244, 242, .78);
   --ease: cubic-bezier(.28, .11, .32, 1);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0a1128; --text: #eef1f8; --text-2: #93a0bf; --line: #243056; --field: #111a38;
-    --lapis: #f0b45a; --me: #e9a94c; --on-me: #1f1503; --them: #141e40; --nav: rgba(10, 17, 40, .72); }
+  :root { --bg: #10161b; --text: #e8ecea; --text-2: #8d9a98; --line: #26313a; --field: #172028;
+    --lapis: #a7b8a3; --me: #dfe5e3; --on-me: #10161b; --mine: #2a3a42; --on-mine: #e8ecea; --them: #172028; --nav: rgba(16, 22, 27, .72); }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
@@ -46,17 +46,17 @@ nav #new { display: none; color: var(--lapis); font-weight: 600; }
 .hero { margin-top: auto; padding-bottom: 22px; }
 .chatting .hero { display: none; }
 .abri { position: relative; overflow: hidden; border-radius: 30px; height: clamp(250px, 40vh, 330px); display: grid; place-items: center; text-align: center;
-  color: #fff; isolation: isolate; box-shadow: 0 30px 60px -30px rgba(20, 42, 102, .55); animation: rise 1s var(--ease) both; }
+  color: #fff; isolation: isolate; box-shadow: 0 30px 60px -30px rgba(28, 40, 50, .5); animation: rise 1s var(--ease) both; }
 .abri .ink { position: absolute; inset: -80px; z-index: -1; filter: url(#marble);
-  background: repeating-linear-gradient(100deg, #142a66 0 30px, #1d3c8f 36px 66px, #e3a03a 70px 77px, #f4f6fa 80px 82px,
-    #1d3c8f 86px 124px, #c4566a 128px 134px, #142a66 139px 172px, #f4f6fa 175px 177px, #2b55b8 181px 216px, #142a66 222px 230px);
+  background: repeating-linear-gradient(100deg, #23303f 0 30px, #4a6075 36px 66px, #a7b8a3 70px 78px, #dfe5e3 81px 83px,
+    #4a6075 87px 124px, #6f8f8c 128px 140px, #23303f 145px 176px, #dfe5e3 179px 181px, #6f8f8c 185px 214px, #23303f 220px 230px);
   background-size: 460px 100%; animation: flow 45s linear infinite; }
-.abri::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 65% at 50% 50%, rgba(10, 20, 60, .55), transparent 80%); }
+.abri::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 65% at 50% 50%, rgba(20, 30, 38, .5), transparent 80%); }
 @keyframes flow { to { background-position: 460px 0; } }
 .mark { margin: 0; font-family: "Noto Nastaliq Urdu", serif; font-weight: 700; font-size: clamp(84px, 14vw, 124px); line-height: 1.45;
-  text-shadow: 0 4px 30px rgba(10, 20, 60, .5); }
-h1 { margin: 10px 0 0; font-size: clamp(26px, 4.4vw, 38px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; text-shadow: 0 2px 20px rgba(10, 20, 60, .6); }
-.swap { display: inline-block; color: #f6c46b; transition: transform .55s var(--ease), opacity .55s var(--ease), filter .55s var(--ease); }
+  text-shadow: 0 4px 30px rgba(20, 30, 38, .45); }
+h1 { margin: 10px 0 0; font-size: clamp(26px, 4.4vw, 38px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; text-shadow: 0 2px 20px rgba(20, 30, 38, .55); }
+.swap { display: inline-block; color: #cfe0d3; transition: transform .55s var(--ease), opacity .55s var(--ease), filter .55s var(--ease); }
 .swap.out { transform: translateY(-.35em); opacity: 0; filter: blur(4px); }
 .swap.in { transform: translateY(.35em); opacity: 0; filter: blur(4px); transition: none; }
 
@@ -67,28 +67,28 @@ h1 { margin: 10px 0 0; font-size: clamp(26px, 4.4vw, 38px); font-weight: 600; le
 .msg.user { justify-content: flex-end; }
 .msg + .msg { margin-top: 14px; }
 .bubble { max-width: 78%; padding: 10px 16px; border-radius: 20px; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; animation: pop .35s var(--ease) both; }
-.user .bubble { background: var(--me); color: var(--on-me); border-bottom-right-radius: 6px; }
+.user .bubble { background: var(--mine); color: var(--on-mine); border-bottom-right-radius: 6px; }
 .bot .bubble { background: var(--them); border-bottom-left-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
 .bubble[dir="rtl"] { padding: 4px 18px; }
 .dots { display: inline-flex; gap: 5px; padding: 6px 2px; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--lapis); opacity: .3; animation: blink 1.4s infinite; }
 .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes blink { 30% { opacity: 1; } }
-.err { color: #c4566a; }
+.err { color: #b4584c; }
 
 /* input */
 .composer { margin-bottom: auto; animation: rise 1s .15s var(--ease) both; }
 .chatting .composer { margin-bottom: 0; padding: 8px 0 max(18px, env(safe-area-inset-bottom)); animation: none; }
 .field { position: relative; display: flex; align-items: flex-end; gap: 4px; padding: 6px; border-radius: 26px; background: var(--field);
-  box-shadow: 0 0 0 1px var(--line), 0 12px 32px -12px rgba(20, 42, 102, .18); transition: box-shadow .3s var(--ease); }
-.field:focus-within { box-shadow: 0 0 0 1.5px var(--lapis), 0 12px 32px -12px rgba(20, 42, 102, .28); }
+  box-shadow: 0 0 0 1px var(--line), 0 12px 32px -12px rgba(28, 40, 50, .14); transition: box-shadow .3s var(--ease); }
+.field:focus-within { box-shadow: 0 0 0 1.5px var(--lapis), 0 12px 32px -12px rgba(28, 40, 50, .22); }
 textarea { flex: 1; border: 0; outline: 0; resize: none; background: none; color: var(--text); font: inherit; padding: 11px 8px; max-height: 200px; scrollbar-width: none; }
 textarea::placeholder { color: var(--text-2); }
 .pick { flex: none; display: flex; align-items: center; gap: 5px; height: 44px; padding: 0 10px 0 14px; border-radius: 22px; font-size: 15px; font-weight: 500; color: var(--lapis); }
 .pick:hover, .pick[aria-expanded="true"] { background: color-mix(in srgb, var(--lapis) 10%, transparent); }
 .pick svg { width: 12px; height: 12px; }
 .menu { position: absolute; left: 4px; bottom: calc(100% + 8px); width: 280px; padding: 5px; border-radius: 16px; background: color-mix(in srgb, var(--field) 88%, transparent);
-  backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0 0 1px var(--line), 0 18px 48px rgba(10, 20, 60, .2); display: none; }
+  backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0 0 1px var(--line), 0 18px 48px rgba(20, 30, 38, .2); display: none; }
 .menu.open { display: block; animation: pop .22s var(--ease) both; }
 .menu button { display: grid; grid-template-columns: 18px 1fr; column-gap: 6px; width: 100%; text-align: left; padding: 9px 10px; border-radius: 10px; }
 .menu button:hover { background: var(--me); color: var(--on-me); }
