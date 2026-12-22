@@ -77,10 +77,10 @@ body:not(.chatting) .links .new { display: none !important; }
 .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes wave { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-7px); opacity: 1; } }
 .sky, .blob, .letter { transition: opacity 1.2s ease, filter 1.2s ease; }
-.thinking .blob { animation-play-state: running; filter: blur(80px) brightness(1.7); }
-.thinking .sky { animation: breathe 2.4s ease-in-out infinite; }
-@keyframes breathe { 50% { opacity: .75; } }
-.thinking .letter { color: var(--gold-hi); }
+/* while chatting the background goes quiet: no letters, a still and dim glow */
+.chatting .letter { opacity: 0 !important; }
+.chatting .blob { animation-play-state: paused; opacity: .1; }
+.chatting .b2 { opacity: .16; }
 .err { color: #e38a6d; }
 
 /* composer */
