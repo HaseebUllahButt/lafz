@@ -66,13 +66,21 @@ body:not(.chatting) .links .new { display: none !important; }
 .chatting .log { display: block; }
 .msg { display: flex; margin: 20px 0; animation: rise .35s ease both; }
 .msg.user { justify-content: flex-end; }
-.msg .bubble { max-width: 86%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg .bubble { max-width: 86%; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
 .msg.user .bubble { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(16px); padding: 10px 18px; border-radius: 22px; }
 .msg.bot .bubble { max-width: 100%; width: 100%; font-size: 16.5px; }
 .msg.bot .bubble[dir="rtl"] { text-align: right; font-size: 18px; }
-.typing:empty::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--grad); background-size: 300% 100%;
-  animation: pulse 1s ease-in-out infinite, shine 2s linear infinite; }
-@keyframes pulse { 50% { transform: scale(.55); opacity: .5; } }
+/* while Lafz thinks: three gold dots wave, and the whole background wakes up */
+.dots { display: inline-flex; gap: 7px; padding: 12px 0; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--gold-hi); box-shadow: 0 0 14px rgba(239, 220, 170, .6);
+  animation: wave 1.2s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes wave { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-7px); opacity: 1; } }
+.sky, .blob, .letter { transition: opacity 1.2s ease, filter 1.2s ease; }
+.thinking .blob { animation-play-state: running; filter: blur(80px) brightness(1.7); }
+.thinking .sky { animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .75; } }
+.thinking .letter { color: var(--gold-hi); }
 .err { color: #e38a6d; }
 
 /* composer */
@@ -206,7 +214,7 @@ async function ask(text) {
   text = text.trim(); if (!text || busy) return;
   document.body.classList.add("chatting"); input.value = ""; grow();
   bubble("user", text);
-  const b = bubble("bot", ""); b.classList.add("typing");
+  const b = bubble("bot", ""); b.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; document.body.classList.add("thinking");
   busy = true; send.disabled = false; send.innerHTML = STOP; send.setAttribute("aria-label", "Stop");
   ctrl = new AbortController(); let out = "";
   try {
@@ -216,10 +224,10 @@ async function ask(text) {
     const reader = r.body.getReader(), dec = new TextDecoder();
     for (;;) {
       const { done, value } = await reader.read(); if (done) break;
-      out += dec.decode(value, { stream: true }); b.textContent = out; b.dir = dirOf(out); log.scrollTop = log.scrollHeight;
+      out += dec.decode(value, { stream: true }); if (out.trim()) document.body.classList.remove("thinking"); else continue; b.textContent = out; b.dir = dirOf(out); log.scrollTop = log.scrollHeight;
     }
   } catch (e) { if (e.name !== "AbortError") { b.classList.add("err"); b.textContent = e.message; } }
-  b.classList.remove("typing");
+  document.body.classList.remove("thinking"); if (!out && !b.classList.contains("err")) b.parentElement.remove();
   if (out) history.push({ role: "user", content: text }, { role: "assistant", content: out });
   busy = false; send.innerHTML = UP; send.setAttribute("aria-label", "Send"); grow(); input.focus();
 }
