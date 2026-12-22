@@ -1,0 +1,17 @@
+{
+ "raw": 20167,
+ "near_exam": 251,
+ "dup_translation": 145,
+ "dup_question": 452,
+ "train": 18719,
+ "dev": 600,
+ "task_ur_sum": 2418,
+ "task_ur_qa": 2598,
+ "task_en_qa": 1777,
+ "task_en_sum": 1428,
+ "task_ur_read": 2134,
+ "task_en2ur": 3252,
+ "task_en_gen": 960,
+ "task_ur2en": 2239,
+ "task_ur_gen": 1913
+}

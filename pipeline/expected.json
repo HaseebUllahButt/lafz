@@ -1,0 +1,14 @@
+{
+  "wikipedia": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+  "source_hash": "fed6addb1da9364fcf42c6953539eecc21bbc2cf3cd33743684e6872ce6c468a",
+  "urdu": 7332,
+  "english": 2442,
+  "targets": 9994240,
+  "files": {
+    "exam.json": "36be0a43d3650f26c35da8c847242633cdf8cbf5394763f4994f59b3fa31e86f",
+    "original.npz": "cbf22bd8f6f10011ea25aaf39b2048f4971d53466d47ac513058a8fc45cfba49",
+    "reading.npz": "4546f8e521899406d2f82bb42301bf6b9749e2b97a2336c39b7e7bcd7d563c75",
+    "sft_dev.jsonl": "792cfba6232bb9a1c3efdda68ab243d029f413f51c1faaa2b1dc8a3e6199ae70",
+    "sft_train.jsonl": "5533a78ea2c2cb4e5bd975091a2af83d4f6ecd9f05b17328fdb2e188e839334d"
+  }
+}

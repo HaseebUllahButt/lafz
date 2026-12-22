@@ -1,0 +1,22 @@
+{
+  "original": 18719,
+  "added": 18000,
+  "added_tasks": {
+    "ur_qa": 5000,
+    "en2ur": 8000,
+    "ur2en": 5000
+  },
+  "translation_pairs": 8367,
+  "train": 36719,
+  "validation": 600,
+  "sources": {
+    "Traversaal": 16634,
+    "Tatoeba": 1366
+  },
+  "hashes": {
+    "extra.jsonl": "3f37860a291fe4635e856a0bd3207e629ed256363c5ed8879c88336329b69a18",
+    "sft_dev.jsonl": "792cfba6232bb9a1c3efdda68ab243d029f413f51c1faaa2b1dc8a3e6199ae70",
+    "sft_train.jsonl": "5533a78ea2c2cb4e5bd975091a2af83d4f6ecd9f05b17328fdb2e188e839334d",
+    "sources.jsonl": "2e7dbd03427e2592a32248b09a2373b9b9167df2932e64528817b0547383d45f"
+  }
+}

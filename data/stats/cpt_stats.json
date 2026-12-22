@@ -1,0 +1,17 @@
+{
+ "block": 1024,
+ "ur_target": 7500000,
+ "en_target": 2500000,
+ "ur_source": "Assignment 1 data/train.txt, first documents after removing val/test duplicates",
+ "ur_docs": 4096,
+ "ur_dupes": 0,
+ "ur_held_out_skipped": 0,
+ "ur_filtered": 67,
+ "en_source": "wikimedia/wikipedia 20231101.en train-00040-of-00041.parquet",
+ "en_docs": 2343,
+ "ur_blocks": 7332,
+ "en_blocks": 2442,
+ "ur_tokens": 7507968,
+ "en_tokens": 2500608,
+ "en_share": 0.2498
+}

@@ -1,0 +1,7 @@
+*.safetensors
+*.bin
+*.npz
+*.npy
+*.zip
+__pycache__/
+.env
