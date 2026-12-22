@@ -1,4 +1,4 @@
-"""CS-417 Do Zubaan, question 1: does more Urdu reading help Urdu at the cost of English?
+"""CS-417 Lafz, question 1: does more Urdu reading help Urdu at the cost of English?
 Same base model, same settings and the same token budget (2,400 blocks of 1,024 tokens).
 Only the Urdu share changes: 100%, 75% (our main mix), 50% and 25%."""
 import json, os, shutil, subprocess, sys, time

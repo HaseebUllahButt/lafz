@@ -1,4 +1,4 @@
-# Do Zubaan
+# Lafz
 
 A small Urdu and English assistant built from Qwen2.5-0.5B for the CS-417 (Large Language Models) semester project at NUST.
 
@@ -33,8 +33,8 @@ We compare four models: the untouched base, the official Qwen2.5-0.5B-Instruct, 
 
 Use one T4 GPU. The pinned versions are `transformers==4.49.0` and `tokenizers==0.21.4`.
 
-- **Kaggle:** attach the private dataset with `CS417-Inputs.zip` (reading blocks, instruction files, test prompts), import `notebooks/Do-Zubaan-Kaggle.ipynb` and run all.
-- **Colab:** open `notebooks/Do-Zubaan-Colab.ipynb`, choose a T4 and run all. Each finished stage is saved to Drive, so a stopped session can continue.
+- **Kaggle:** attach the private dataset with `CS417-Inputs.zip` (reading blocks, instruction files, test prompts), import `notebooks/Lafz-Kaggle.ipynb` and run all.
+- **Colab:** open `notebooks/Lafz-Colab.ipynb`, choose a T4 and run all. Each finished stage is saved to Drive, so a stopped session can continue.
 - **Ablation:** run `ablation/urdu_share.py` on a GPU machine with the same inputs.
 - **Demo:** `pip install -r demo/requirements.txt && python demo/app.py`.
 

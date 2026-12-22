@@ -1,4 +1,4 @@
-"""Do Zubaan: a small bilingual (Urdu and English) chat demo for CS-417.
+"""Lafz: a small bilingual (Urdu and English) chat demo for CS-417.
 
 Runs on a free CPU Space. It uses the same chat format and greedy decoding
 (repetition penalty 1.1) as our evaluation, so the demo shows what we measured.
@@ -11,8 +11,8 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
 
 MODELS = {
-    "Do Zubaan (reading + instructions)": os.environ.get("TWO_STAGE_REPO", "HaseebUllahButt/do-zubaan-qwen2.5-0.5b"),
-    "Instructions only (no Urdu reading)": os.environ.get("DIRECT_REPO", "HaseebUllahButt/do-zubaan-qwen2.5-0.5b-direct"),
+    "Lafz (reading + instructions)": os.environ.get("TWO_STAGE_REPO", "HaseebUllahButt/lafz-qwen2.5-0.5b"),
+    "Instructions only (no Urdu reading)": os.environ.get("DIRECT_REPO", "HaseebUllahButt/lafz-qwen2.5-0.5b-direct"),
     "Qwen2.5-0.5B-Instruct (official)": "Qwen/Qwen2.5-0.5B-Instruct",
 }
 END = [151645, 151643]  # <|im_end|> and <|endoftext|>
@@ -58,8 +58,8 @@ EXAMPLES = [
     ["Explain in simple English why the sky looks blue."],
 ]
 
-with gr.Blocks(title="Do Zubaan") as demo:
-    gr.Markdown("# Do Zubaan\nA 0.5B Urdu and English assistant. CS-417, NUST. "
+with gr.Blocks(title="Lafz") as demo:
+    gr.Markdown("# Lafz\nA 0.5B Urdu and English assistant. CS-417, NUST. "
                 "Ask in Urdu for an Urdu answer, or in English for an English answer. "
                 "It is a small model, so check facts.")
     name = gr.Dropdown(list(MODELS), value=list(MODELS)[0], label="Model")
