@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Lafz · Urdu and English assistant</title>
 <meta name="description" content="Lafz is a small Urdu and English assistant built on Qwen2.5-0.5B.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Lafz%22%3E%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%2323303f%22/%3E%20%20%3Cpath%20d%3D%22M34%2016%2048%2031%2030%2048%2016%2033z%22%20fill%3D%22%23dfe5e3%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
@@ -22,7 +23,8 @@
     --lapis: #a7b8a3; --me: #dfe5e3; --on-me: #10161b; --mine: #2a3a42; --on-mine: #e8ecea; --them: #172028; --nav: rgba(16, 22, 27, .72); }
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+html, body { margin: 0; height: 100%; color: var(--text); }
+html { background: var(--bg); }
 body { font: 17px/1.5 "Instrument Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 [dir="rtl"] { font-family: "Noto Nastaliq Urdu", "Instrument Sans", serif; line-height: 2.2; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
@@ -32,8 +34,12 @@ textarea:focus-visible { outline: none; }
 
 nav { position: fixed; inset: 0 0 auto; z-index: 10; height: 52px; background: var(--nav);
   backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
-nav .in { max-width: 980px; height: 100%; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; gap: 26px; }
-nav .logo { font-family: "Noto Nastaliq Urdu", serif; font-weight: 700; font-size: 21px; line-height: 1; margin-right: auto; padding-top: 6px; color: var(--lapis); }
+nav .in { height: 100%; padding: 0 max(22px, 3vw); display: flex; align-items: center; gap: 26px; }
+nav .logo { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 18px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+nav .logo svg { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+body:not(.chatting) nav { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body:not(.chatting) nav .logo, body:not(.chatting) nav a:not(.logo):hover { color: #fff; }
+body:not(.chatting) nav a:not(.logo) { color: rgba(255, 255, 255, .72); }
 nav a:not(.logo), nav button { font-size: 15px; color: var(--text-2); transition: color .2s; }
 nav a:not(.logo):hover, nav button:hover { color: var(--text); }
 nav #new { display: none; color: var(--lapis); font-weight: 600; }
@@ -45,14 +51,17 @@ nav #new { display: none; color: var(--lapis); font-weight: 600; }
 /* the signature: a slowly moving abri (marbled paper) panel */
 .hero { margin-top: auto; padding-bottom: 22px; }
 .chatting .hero { display: none; }
-.abri { position: relative; overflow: hidden; border-radius: 30px; height: clamp(250px, 40vh, 330px); display: grid; place-items: center; text-align: center;
-  color: #fff; isolation: isolate; box-shadow: 0 30px 60px -30px rgba(28, 40, 50, .5); animation: rise 1s var(--ease) both; }
-.abri .ink { position: absolute; inset: -80px; z-index: -1; filter: url(#marble);
+.hero { text-align: center; color: #fff; animation: rise 1s var(--ease) both; }
+.sea { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #23303f; transition: opacity .9s var(--ease); }
+.chatting .sea { opacity: 0; }
+.chatting .sea .ink { animation-play-state: paused; }
+.sea .ink { position: absolute; top: -140px; bottom: -140px; left: -140px; width: calc(100% + 760px); filter: url(#marble); will-change: transform;
   background: repeating-linear-gradient(100deg, #23303f 0 30px, #4a6075 36px 66px, #a7b8a3 70px 78px, #dfe5e3 81px 83px,
     #4a6075 87px 124px, #6f8f8c 128px 140px, #23303f 145px 176px, #dfe5e3 179px 181px, #6f8f8c 185px 214px, #23303f 220px 230px);
-  background-size: 460px 100%; animation: flow 45s linear infinite; }
-.abri::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 65% at 50% 50%, rgba(20, 30, 38, .5), transparent 80%); }
-@keyframes flow { to { background-position: 460px 0; } }
+  background-size: 460px 100%; animation: flow 70s linear infinite; }
+.sea::after { content: ""; position: absolute; inset: 0; background: radial-gradient(55% 50% at 50% 45%, rgba(16, 22, 27, .6), rgba(16, 22, 27, .2) 75%),
+  linear-gradient(rgba(16, 22, 27, .35), transparent 25%, transparent 70%, rgba(16, 22, 27, .45)); }
+@keyframes flow { to { transform: translateX(-460px); } }
 .mark { margin: 0; font-family: "Noto Nastaliq Urdu", serif; font-weight: 700; font-size: clamp(84px, 14vw, 124px); line-height: 1.45;
   text-shadow: 0 4px 30px rgba(20, 30, 38, .45); }
 h1 { margin: 10px 0 0; font-size: clamp(26px, 4.4vw, 38px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; text-shadow: 0 2px 20px rgba(20, 30, 38, .55); }
@@ -106,10 +115,12 @@ textarea::placeholder { color: var(--text-2); }
 .chatting .chips { display: none; }
 .chip { padding: 6px 12px; border-radius: 999px; font-size: 14px; color: var(--text-2); unicode-bidi: plaintext; transition: color .2s, background .2s; animation: rise 1s .3s var(--ease) both; }
 .chip:hover { color: var(--text); background: color-mix(in srgb, var(--lapis) 9%, transparent); }
+body:not(.chatting) .chip { color: rgba(255, 255, 255, .78); }
+body:not(.chatting) .chip:hover { color: #fff; background: rgba(255, 255, 255, .12); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
-@media (max-width: 640px) { .pick .label { display: none; } .bubble { max-width: 88%; } .abri { border-radius: 24px; } }
+@media (max-width: 640px) { .pick .label { display: none; } .bubble { max-width: 88%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -117,14 +128,18 @@ textarea::placeholder { color: var(--text-2); }
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="marble" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.003 0.0065" numOctaves="2" seed="7">
-      <animate attributeName="baseFrequency" dur="30s" values="0.003 0.0065;0.0038 0.008;0.003 0.0065" repeatCount="indefinite"/>
     </feTurbulence>
     <feDisplacementMap in="SourceGraphic" scale="140" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
 </svg>
 
+<div class="sea" aria-hidden="true"><div class="ink"></div></div>
+
 <nav><div class="in">
-  <a class="logo" href="./" aria-label="Lafz home">لفظ</a>
+  <a class="logo" href="./" aria-label="Lafz home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#23303f"/>
+  <path d="M34 16 48 31 30 48 16 33z" fill="#dfe5e3"/>
+</svg></a>
   <button id="new" type="button">New chat</button>
   <a href="https://github.com/HaseebUllahButt/lafz" target="_blank" rel="noopener">Code</a>
   <a href="https://www.kaggle.com/models/justletmehaveaname/lafz-qwen2-5-0-5b" target="_blank" rel="noopener">Model</a>
@@ -132,13 +147,8 @@ textarea::placeholder { color: var(--text-2); }
 
 <div class="app">
   <section class="hero">
-    <div class="abri">
-      <div class="ink"></div>
-      <div>
-        <p class="mark">لفظ</p>
-        <h1>Ask in <span class="swap" id="swap">Urdu.</span></h1>
-      </div>
-    </div>
+    <p class="mark">لفظ</p>
+    <h1>Ask in <span class="swap" id="swap">Urdu.</span></h1>
   </section>
 
   <main class="log" id="log" aria-live="polite"></main>
