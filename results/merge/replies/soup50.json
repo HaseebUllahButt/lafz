@@ -1,0 +1,362 @@
+[
+ {
+  "id": "ur01",
+  "reply": "پاکستان کا دارالحکومت لاہور ہے۔",
+  "tokens": 20,
+  "finished": true
+ },
+ {
+  "id": "ur02",
+  "reply": "ایک ہفتے میں تین سو دن ہوتے ہیں۔",
+  "tokens": 24,
+  "finished": true
+ },
+ {
+  "id": "ur03",
+  "reply": "سمندر کی سطح پر پانی تقریباً 1538 ڈگری سیلسیس پر ابلتا ہے۔",
+  "tokens": 42,
+  "finished": true
+ },
+ {
+  "id": "ur04",
+  "reply": "پاکستان کا قومی ترانہ محمد اقبال نے لکھا تھا۔",
+  "tokens": 25,
+  "finished": true
+ },
+ {
+  "id": "ur05",
+  "reply": "سورج اوسط سے شمالی طلوع ہوتا ہے۔",
+  "tokens": 19,
+  "finished": true
+ },
+ {
+  "id": "ur06",
+  "reply": "یہ بات متن میں نہیں بتائی گئی۔",
+  "tokens": 21,
+  "finished": true
+ },
+ {
+  "id": "ur07",
+  "reply": "چھ بجے تک۔",
+  "tokens": 8,
+  "finished": true
+ },
+ {
+  "id": "ur08",
+  "reply": "۶۰۰ روپے کا۔",
+  "tokens": 12,
+  "finished": true
+ },
+ {
+  "id": "ur09",
+  "reply": "میز کی دراز میں۔",
+  "tokens": 11,
+  "finished": true
+ },
+ {
+  "id": "ur10",
+  "reply": "۵۰۰ روپے۔",
+  "tokens": 10,
+  "finished": true
+ },
+ {
+  "id": "ur11",
+  "reply": "میں نoon کے بعد اپنا ہوم ورک ختم کرتا ہوں۔",
+  "tokens": 27,
+  "finished": true
+ },
+ {
+  "id": "ur12",
+  "reply": "آج بس دیر سے آئی ہے۔",
+  "tokens": 15,
+  "finished": true
+ },
+ {
+  "id": "ur13",
+  "reply": "کیا آپ مجھے ایک دن کے لیے اپنا سوال دے سکتے ہیں؟",
+  "tokens": 34,
+  "finished": true
+ },
+ {
+  "id": "ur14",
+  "reply": "میری والدہ خاندان کے لئے بریانی کھانا پکا رہی ہیں۔",
+  "tokens": 32,
+  "finished": true
+ },
+ {
+  "id": "ur15",
+  "reply": "لائبریری چھ بجے ختم کرتی ہے۔",
+  "tokens": 20,
+  "finished": true
+ },
+ {
+  "id": "ur16",
+  "reply": "آج بہت گرم ہے، سو پانی کھانا کم نہیں کرو۔",
+  "tokens": 29,
+  "finished": true
+ },
+ {
+  "id": "ur17",
+  "reply": "کل میرا دروازہ کامیاب ہوا۔",
+  "tokens": 17,
+  "finished": true
+ },
+ {
+  "id": "ur18",
+  "reply": "براہِ کرم کمرے جا کر فون بند کر دو۔",
+  "tokens": 21,
+  "finished": true
+ },
+ {
+  "id": "ur19",
+  "reply": "ہمارا استاد نے ہمیں ایک خبری ٹیسٹ دی۔",
+  "tokens": 26,
+  "finished": true
+ },
+ {
+  "id": "ur20",
+  "reply": "میرا بھائی کراچی میں اپنے خاندان سے رہتا ہے۔",
+  "tokens": 30,
+  "finished": true
+ },
+ {
+  "id": "ur21",
+  "reply": "حنا نے روزانہ پڑھائی کے بعد امتحان کی نتیجہ بحال کرنے کے لیے پودوں کی جگہ سبزیاں استعمال کیں اور پہلی پوزیشن حاصل کی۔",
+  "tokens": 73,
+  "finished": true
+ },
+ {
+  "id": "ur22",
+  "reply": "بلال کی وین بارش میں نہ آئی تو اس نے دوست کے والد سے لفٹ مانگی اور وقت پر اسکول پہنچ گیا۔",
+  "tokens": 56,
+  "finished": true
+ },
+ {
+  "id": "ur23",
+  "reply": "سب بچوں کو کیک کا جل جانا مشکل تھا، اس لیے دادی جان نے کیک کھا کر سب کو دعائیں دیں۔",
+  "tokens": 56,
+  "finished": true
+ },
+ {
+  "id": "ur24",
+  "reply": "عمر کا موبائل بس میں گرنے پر ایک اجنبی نے اس کے گھر والوں کو کال کروا لیا، جس سے وہ اپنا فون واپس مل گیا۔",
+  "tokens": 69,
+  "finished": true
+ },
+ {
+  "id": "ur25",
+  "reply": "پریشان ہونے پر زینب اور سہیلیوں نے کینٹین میں کھانا مہنگا ہونے والے طلبہ کو گھر سے لنچ لانا شروع کر دیا۔",
+  "tokens": 69,
+  "finished": true
+ },
+ {
+  "id": "ur26",
+  "reply": "کچرا نہ آنے پر نوجوانوں نے صفائی مہم کی مدد سے صاف کرنے والے جگہ بدل لیے تو کمیٹی کو اپنا عمل وقت پر مل گیا۔",
+  "tokens": 66,
+  "finished": true
+ },
+ {
+  "id": "ur27",
+  "reply": "احمد کو پریزنٹیشن میں جلد گھبرا گیا تھا، مگر مشق کرنے سے اس نے اعتماد سے دوسرا مشق کیا اور سب نے تالیاں بجائیں۔",
+  "tokens": 71,
+  "finished": true
+ },
+ {
+  "id": "ur28",
+  "reply": "فاطمہ نے امی کی بیماری کے باعث افطاری خود بنائی تو وہ آرام سے جما لیا اور امی کی شکریہ پوری کروا دیا۔",
+  "tokens": 62,
+  "finished": true
+ },
+ {
+  "id": "ur29",
+  "reply": "حسن نے ٹیم کے آخری اوور میں دس رنز کے بدلے پہلے دو گیندوں پر دو چھکے لگا دیے تو ٹیم میچ جیت گئی۔",
+  "tokens": 67,
+  "finished": true
+ },
+ {
+  "id": "ur30",
+  "reply": "نادیہ کو غلط سائز ملا تو اس نے کمپنی کی مدد سے اسے صحیح جوتا ملنے کا درخواست کروائی۔",
+  "tokens": 51,
+  "finished": true
+ },
+ {
+  "id": "en01",
+  "reply": "Tokyo is the capital of Japan.",
+  "tokens": 8,
+  "finished": true
+ },
+ {
+  "id": "en02",
+  "reply": "There are 60 minutes in one hour.",
+  "tokens": 10,
+  "finished": true
+ },
+ {
+  "id": "en03",
+  "reply": "Mercury is the closest planet to the Sun.",
+  "tokens": 10,
+  "finished": true
+ },
+ {
+  "id": "en04",
+  "reply": "Plants take in carbon dioxide from the air to make their food.",
+  "tokens": 14,
+  "finished": true
+ },
+ {
+  "id": "en05",
+  "reply": "There are five continents on Earth: Africa, Antarctica, Asia, Australia, and North America.",
+  "tokens": 19,
+  "finished": true
+ },
+ {
+  "id": "en06",
+  "reply": "In the library study room.",
+  "tokens": 6,
+  "finished": true
+ },
+ {
+  "id": "en07",
+  "reply": "At 7:20.",
+  "tokens": 7,
+  "finished": true
+ },
+ {
+  "id": "en08",
+  "reply": "At 10:30 am.",
+  "tokens": 9,
+  "finished": true
+ },
+ {
+  "id": "en09",
+  "reply": "Half of $3 is $1.",
+  "tokens": 8,
+  "finished": true
+ },
+ {
+  "id": "en10",
+  "reply": "For pipe repairs.",
+  "tokens": 4,
+  "finished": true
+ },
+ {
+  "id": "en11",
+  "reply": "I will get up early this morning.",
+  "tokens": 8,
+  "finished": true
+ },
+ {
+  "id": "en12",
+  "reply": "The class will start at ten.",
+  "tokens": 7,
+  "finished": true
+ },
+ {
+  "id": "en13",
+  "reply": "My phone isn't charging.",
+  "tokens": 6,
+  "finished": true
+ },
+ {
+  "id": "en14",
+  "reply": "We will go to Nanai on Sunday.",
+  "tokens": 9,
+  "finished": true
+ },
+ {
+  "id": "en15",
+  "reply": "The shop is closed today because of the strike.",
+  "tokens": 10,
+  "finished": true
+ },
+ {
+  "id": "en16",
+  "reply": "I couldn't understand the question in mathematics.",
+  "tokens": 9,
+  "finished": true
+ },
+ {
+  "id": "en17",
+  "reply": "The rain made the match postponed.",
+  "tokens": 7,
+  "finished": true
+ },
+ {
+  "id": "en18",
+  "reply": "My sister wants to become a doctor.",
+  "tokens": 8,
+  "finished": true
+ },
+ {
+  "id": "en19",
+  "reply": "Please close the door quietly.",
+  "tokens": 6,
+  "finished": true
+ },
+ {
+  "id": "en20",
+  "reply": "I cooked the curry today.",
+  "tokens": 6,
+  "finished": true
+ },
+ {
+  "id": "en21",
+  "reply": "Ayesha lost her lunch but made new friends after sharing a sandwich with a classmate.",
+  "tokens": 19,
+  "finished": true
+ },
+ {
+  "id": "en22",
+  "reply": "Tom used his roommate's computer to rewrite his assignment after his laptop failed, arriving on time despite the crash.",
+  "tokens": 22,
+  "finished": true
+ },
+ {
+  "id": "en23",
+  "reply": "The neighbors helped an elderly lonely man live with them, leading to regular visits at the local house.",
+  "tokens": 20,
+  "finished": true
+ },
+ {
+  "id": "en24",
+  "reply": "Sara overcame repeated falls and spent time practicing cycling independently after a failed attempt at age twenty.",
+  "tokens": 20,
+  "finished": true
+ },
+ {
+  "id": "en25",
+  "reply": "Ali faced an internet outage but managed to reschedule his online exam so he could continue studying.",
+  "tokens": 19,
+  "finished": true
+ },
+ {
+  "id": "en26",
+  "reply": "The hostel staff welcomed stray cats into their dormitory and named them after regular visitors.",
+  "tokens": 17,
+  "finished": true
+ },
+ {
+  "id": "en27",
+  "reply": "Zara's family postponed their outdoor picnic to the living room when it rained, choosing an indoor meal instead.",
+  "tokens": 23,
+  "finished": true
+ },
+ {
+  "id": "en28",
+  "reply": "Usman recovered cash and ID from a lost wallet, then helped his grateful passenger have tea.",
+  "tokens": 19,
+  "finished": true
+ },
+ {
+  "id": "en29",
+  "reply": "The administration solved the noise problem in the library by creating a quiet study space on the second floor.",
+  "tokens": 20,
+  "finished": true
+ },
+ {
+  "id": "en30",
+  "reply": "Hamza used tutoring to build up savings and eventually bought a new phone.",
+  "tokens": 15,
+  "finished": true
+ }
+]

@@ -147,7 +147,20 @@ So the trade-off is not smooth. Almost all of the cost to English comes from rem
 
 Our reading of this: 10 M tokens of CPT clearly improve how well the model knows Urdu text, but 60 prompts are too few to show a gain in answer quality. Also, 36,719 SFT turns may already teach most of the Urdu needed for these short tasks. The biggest effect in our study is SFT itself. Both of our SFT models are far ahead of the official instruct model on Urdu, which shows that targeted bilingual instruction data matters more than anything else at this size.
 
-## 8. Failure cases
+## 8. Extra experiment: weight merging
+
+**Setup.** We blended finished models by averaging their weights, with no extra training. The *soup* mixes Lafz and direct SFT 50/50. The *WiSE* blends mix Lafz with the CPT-only model, 70/30 and 50/50. We used the same 60 prompts and the same two judges, and we graded Lafz again on the new sheet as a control.
+
+| Model | Urdu PPL | English PPL | Claude (of 120) | GPT (of 120) |
+|---|---|---|---|---|
+| Lafz | 17.6 | 34.8 | **65** | **68** |
+| Soup: Lafz + direct SFT, 50/50 | 18.1 | 33.4 | 60 | 64 |
+| WiSE: Lafz + CPT, 70/30 | **16.7** | 30.9 | 50 | 54 |
+| WiSE: Lafz + CPT, 50/50 | 16.9 | **29.4** | 45 | 52 |
+
+**Result.** Mixing the CPT model back in lowers perplexity in both languages, so it recovers some of the English that SFT lost. But it costs answer quality: the more CPT weight, the lower the judge score. The soup comes close to Lafz but does not beat it. Lower perplexity did not give better answers, so the demo keeps Lafz. The judges agreed exactly on 156 of 183 grades (85%), and always within one point.
+
+## 9. Failure cases
 
 **Hallucinated facts in Urdu.** This is the main weakness. Asked for the capital of Pakistan, Lafz answered Lahore. It said a week has 300 days and that water boils at 1534.8 °C at sea level. The answers are fluent and grammatical, so a reader could trust them. Urdu QA scores are low for every model (6 out of 20 at best), while similar English questions get 14 out of 20 ("Mercury is the closest planet to the Sun"). Facts that the model handles in English are often lost when the question comes in Urdu. A 0.5B model learns the surface of a language faster than it links that language to what it knows.
 
@@ -161,7 +174,7 @@ Our reading of this: 10 M tokens of CPT clearly improve how well the model knows
 
 **Base and instruct failures.** The base model mostly repeats the prompt. The instruct model switches to Persian for Urdu prompts, as in "این متن نہیں بارگزار شوی". It also often runs out of tokens: only 42 of its 60 replies ended within 160 tokens, against 60 of 60 for both of our models.
 
-## 9. Limitations and conclusion
+## 10. Limitations and conclusion
 
 **Limitations.**
 

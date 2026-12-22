@@ -1,0 +1,728 @@
+{
+ "ur01": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "two_stage",
+   "soup50"
+  ]
+ },
+ "ur02": {
+  "A": [
+   "wise70"
+  ],
+  "B": [
+   "two_stage",
+   "soup50"
+  ],
+  "C": [
+   "wise50"
+  ]
+ },
+ "ur03": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "wise70"
+  ],
+  "D": [
+   "soup50"
+  ]
+ },
+ "ur04": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "wise70"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "ur05": {
+  "A": [
+   "soup50"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "two_stage",
+   "wise70"
+  ]
+ },
+ "ur06": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "two_stage",
+   "soup50",
+   "wise70"
+  ]
+ },
+ "ur07": {
+  "A": [
+   "two_stage",
+   "soup50",
+   "wise70",
+   "wise50"
+  ]
+ },
+ "ur08": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "two_stage",
+   "soup50"
+  ]
+ },
+ "ur09": {
+  "A": [
+   "two_stage",
+   "soup50",
+   "wise70",
+   "wise50"
+  ]
+ },
+ "ur10": {
+  "A": [
+   "wise70",
+   "wise50"
+  ],
+  "B": [
+   "two_stage",
+   "soup50"
+  ]
+ },
+ "ur11": {
+  "A": [
+   "wise70"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "two_stage"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "ur12": {
+  "A": [
+   "two_stage",
+   "wise70"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "wise50"
+  ]
+ },
+ "ur13": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "two_stage",
+   "soup50"
+  ]
+ },
+ "ur14": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "soup50"
+  ],
+  "D": [
+   "wise70"
+  ]
+ },
+ "ur15": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "two_stage",
+   "soup50"
+  ],
+  "C": [
+   "wise70"
+  ]
+ },
+ "ur16": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "two_stage"
+  ],
+  "D": [
+   "wise70"
+  ]
+ },
+ "ur17": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "two_stage"
+  ],
+  "C": [
+   "soup50"
+  ],
+  "D": [
+   "wise70"
+  ]
+ },
+ "ur18": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "two_stage"
+  ],
+  "D": [
+   "wise70"
+  ]
+ },
+ "ur19": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "soup50"
+  ],
+  "D": [
+   "wise70"
+  ]
+ },
+ "ur20": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "two_stage",
+   "soup50"
+  ]
+ },
+ "ur21": {
+  "A": [
+   "wise70"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "two_stage"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "ur22": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "soup50"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "ur23": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "wise70"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "ur24": {
+  "A": [
+   "soup50"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "wise70"
+  ],
+  "D": [
+   "two_stage"
+  ]
+ },
+ "ur25": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "two_stage"
+  ],
+  "D": [
+   "soup50"
+  ]
+ },
+ "ur26": {
+  "A": [
+   "wise70"
+  ],
+  "B": [
+   "two_stage"
+  ],
+  "C": [
+   "soup50"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "ur27": {
+  "A": [
+   "soup50"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "two_stage"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "ur28": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "wise70"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "ur29": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "wise50"
+  ],
+  "D": [
+   "wise70"
+  ]
+ },
+ "ur30": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "wise50"
+  ],
+  "D": [
+   "wise70"
+  ]
+ },
+ "en01": {
+  "A": [
+   "two_stage",
+   "soup50",
+   "wise70",
+   "wise50"
+  ]
+ },
+ "en02": {
+  "A": [
+   "two_stage",
+   "wise70",
+   "wise50"
+  ],
+  "B": [
+   "soup50"
+  ]
+ },
+ "en03": {
+  "A": [
+   "two_stage",
+   "soup50"
+  ],
+  "B": [
+   "wise70",
+   "wise50"
+  ]
+ },
+ "en04": {
+  "A": [
+   "two_stage",
+   "soup50",
+   "wise70",
+   "wise50"
+  ]
+ },
+ "en05": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "two_stage",
+   "soup50"
+  ]
+ },
+ "en06": {
+  "A": [
+   "two_stage",
+   "soup50",
+   "wise70",
+   "wise50"
+  ]
+ },
+ "en07": {
+  "A": [
+   "two_stage",
+   "soup50",
+   "wise70",
+   "wise50"
+  ]
+ },
+ "en08": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "soup50",
+   "wise70",
+   "wise50"
+  ]
+ },
+ "en09": {
+  "A": [
+   "wise70"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "two_stage",
+   "soup50"
+  ]
+ },
+ "en10": {
+  "A": [
+   "wise70",
+   "wise50"
+  ],
+  "B": [
+   "two_stage",
+   "soup50"
+  ]
+ },
+ "en11": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "wise70",
+   "wise50"
+  ]
+ },
+ "en12": {
+  "A": [
+   "two_stage",
+   "soup50"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "wise50"
+  ]
+ },
+ "en13": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "two_stage",
+   "soup50"
+  ],
+  "C": [
+   "wise70"
+  ]
+ },
+ "en14": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "wise70",
+   "wise50"
+  ],
+  "C": [
+   "soup50"
+  ]
+ },
+ "en15": {
+  "A": [
+   "two_stage",
+   "wise70"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "soup50"
+  ]
+ },
+ "en16": {
+  "A": [
+   "two_stage",
+   "soup50",
+   "wise70"
+  ],
+  "B": [
+   "wise50"
+  ]
+ },
+ "en17": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "two_stage",
+   "soup50",
+   "wise70"
+  ]
+ },
+ "en18": {
+  "A": [
+   "two_stage",
+   "soup50",
+   "wise70"
+  ],
+  "B": [
+   "wise50"
+  ]
+ },
+ "en19": {
+  "A": [
+   "two_stage",
+   "soup50"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "wise70"
+  ]
+ },
+ "en20": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "two_stage",
+   "soup50",
+   "wise70"
+  ]
+ },
+ "en21": {
+  "A": [
+   "two_stage",
+   "soup50"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "wise70"
+  ]
+ },
+ "en22": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "two_stage",
+   "wise70"
+  ],
+  "C": [
+   "soup50"
+  ]
+ },
+ "en23": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "wise70"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "en24": {
+  "A": [
+   "wise70",
+   "wise50"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "two_stage"
+  ]
+ },
+ "en25": {
+  "A": [
+   "wise70"
+  ],
+  "B": [
+   "two_stage"
+  ],
+  "C": [
+   "soup50"
+  ],
+  "D": [
+   "wise50"
+  ]
+ },
+ "en26": {
+  "A": [
+   "two_stage"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "wise70"
+  ],
+  "D": [
+   "soup50"
+  ]
+ },
+ "en27": {
+  "A": [
+   "wise70"
+  ],
+  "B": [
+   "two_stage"
+  ],
+  "C": [
+   "wise50"
+  ],
+  "D": [
+   "soup50"
+  ]
+ },
+ "en28": {
+  "A": [
+   "wise70"
+  ],
+  "B": [
+   "soup50"
+  ],
+  "C": [
+   "wise50"
+  ],
+  "D": [
+   "two_stage"
+  ]
+ },
+ "en29": {
+  "A": [
+   "soup50"
+  ],
+  "B": [
+   "wise50"
+  ],
+  "C": [
+   "wise70"
+  ],
+  "D": [
+   "two_stage"
+  ]
+ },
+ "en30": {
+  "A": [
+   "wise50"
+  ],
+  "B": [
+   "wise70"
+  ],
+  "C": [
+   "two_stage"
+  ],
+  "D": [
+   "soup50"
+  ]
+ }
+}

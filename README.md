@@ -55,5 +55,6 @@ The full pipeline takes about five hours on a T4. The seed is 417, and both Qwen
 
 - **Question 1 (Urdu share):** more Urdu always gives better Urdu. English only suffers when the English replay buffer is removed completely. Our 75/25 mix keeps 96% of the Urdu gain without hurting English.
 - **Question 2 (CPT then SFT, or SFT only):** CPT then SFT is clearly better on perplexity in both languages. Judged answer quality is a tie on our 60 prompts.
+- **Extra (weight merging):** blending Lafz with the CPT-only model lowers perplexity in both languages, but the judges score the blends lower (45 to 54 against 65 to 68). Lafz stays the demo model. Code: [`experiments/lafz-weight-merging.py`](experiments/lafz-weight-merging.py), results in `results/merge/`.
 
 Details, charts and failure cases are in the report.
