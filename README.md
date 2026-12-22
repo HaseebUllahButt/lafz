@@ -45,6 +45,7 @@ The full pipeline takes about five hours on a T4. The seed is 417, and both Qwen
 - **Live demo:** https://lafz.130-210-33-163.sslip.io
 - **Weights:** https://www.kaggle.com/models/justletmehaveaname/lafz-qwen2-5-0-5b (variations `two-stage`, `direct` and `cpt`)
 - **Report:** [`report/report.pdf`](report/report.pdf)
+- **All results in one sheet:** https://docs.google.com/spreadsheets/d/1qagSnall2eJjlugQXoZPsA36MEnRl4mujmEKhIBg0Io (perplexity, judge scores, Urdu share, weight merging, facts, seeds, and every test answer with its grades)
 
 | Model | Urdu test PPL | English test PPL | Judge score (Claude / GPT, out of 120) |
 |---|---:|---:|---:|

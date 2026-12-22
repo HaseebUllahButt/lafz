@@ -13,7 +13,7 @@ import gradio as gr
 import torch
 import uvicorn
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
 
 MODELS = {
@@ -88,6 +88,17 @@ PAGE = (Path(__file__).parent / "index.html").read_text(encoding="utf-8")
 @app.get("/", response_class=HTMLResponse)
 def home():
     return PAGE
+
+
+REPORT = Path(__file__).parent / "report.pdf"
+if not REPORT.exists():  # running from the repository
+    REPORT = Path(__file__).parent.parent / "report" / "report.pdf"
+
+
+@app.get("/report.pdf")
+def report():
+    return FileResponse(REPORT, media_type="application/pdf", filename="lafz-report.pdf",
+                        content_disposition_type="inline")
 
 
 @app.post("/api/chat")
