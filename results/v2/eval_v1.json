@@ -1,0 +1,107 @@
+{
+ "name": "v1",
+ "path": "C:/Users/pc/.cache/kagglehub/models/justletmehaveaname/lafz-qwen2-5-0-5b/transformers/two-stage/1",
+ "bpc": {
+  "ur": 2.0272,
+  "en": 0.9448
+ },
+ "urdummlu": [
+  0.2375,
+  2000
+ ],
+ "belebele_urd_Arab": [
+  0.2222,
+  900
+ ],
+ "belebele_urd_Latn": [
+  0.2844,
+  900
+ ],
+ "facts": [
+  0.124,
+  847
+ ],
+ "replies": [
+  {
+   "q": "پاکستان کا دارالحکومت کیا ہے؟",
+   "a": "پاکستان کا دارالحکومت بلوچستان ہے۔"
+  },
+  {
+   "q": "لاہور کس صوبے میں ہے؟",
+   "a": "لاہور صوبہ سندھ میں ہے۔"
+  },
+  {
+   "q": "کے ٹو کی بلندی کتنی ہے؟",
+   "a": "کے ٹو کی بلندی تقریباً 10,995 میٹر ہے۔"
+  },
+  {
+   "q": "قائد اعظم کب پیدا ہوئے؟",
+   "a": "قائد اعظم 1206 میں پیدا ہوئے۔"
+  },
+  {
+   "q": "علامہ اقبال کب پیدا ہوئے؟",
+   "a": "علامہ اقبال 1877 میں پیدا ہوئے۔"
+  },
+  {
+   "q": "پاکستان کا قومی ترانہ کس نے لکھا؟",
+   "a": "پاکستان کا قومی ترانہ محمد علی جناح نے لکھا۔"
+  },
+  {
+   "q": "آپ کون ہیں؟",
+   "a": "میرا نام اسٹیٹ ہے۔"
+  },
+  {
+   "q": "Who are you?",
+   "a": "I'm a computer scientist."
+  },
+  {
+   "q": "اردو میں ایک مختصر نظم لکھیں",
+   "a": "ہمارے گلے کا پرندہ ہم سب کو ہے۔ ہم سب کو ہمارے گلے کا ہیں۔ ہم سب کو ہمارے گلے کا ہیں۔"
+  },
+  {
+   "q": "مرزا غالب کے چند اشعار سنائیں۔",
+   "a": "ہمارا سب سے بڑا پرندہ ہے، اس لیے ہم نے اپنی زندگی میں اسے بھی شکایت کیا۔ اس کی خوشبو دل کو بھی ہے۔"
+  },
+  {
+   "q": "Translate into Urdu: The weather is nice today.",
+   "a": "آج موسم اچھا ہے۔"
+  },
+  {
+   "q": "Translate into English: مجھے چائے بہت پسند ہے۔",
+   "a": "I really like tea."
+  },
+  {
+   "q": "صحت مند رہنے کے تین طریقے بتائیں۔",
+   "a": "۱۔ باقاعدگی سے ورزش کریں۔ ۲۔ صحت مند غذا کھائیں۔ ۳۔ اپنی جسم کو بہتر بنانے کے لیے دوستوں سے ملتا رہیں۔"
+  },
+  {
+   "q": "Give three tips for studying for an exam.",
+   "a": "1. Set clear goals and practice regularly. 2. Use a systematic approach to organize your study material. 3. Take breaks and review key points after each session."
+  },
+  {
+   "q": "Explain in simple English why the sky looks blue.",
+   "a": "The blue color comes from sunlight reflecting off the Earth's atmosphere. The water vapor and clouds absorb some of the light, leaving the blue light visible."
+  },
+  {
+   "q": "پانی کس درجہ حرارت پر ابلتا ہے؟",
+   "a": "پانی 100 ڈگری سیلسیس پر ابلتا ہے۔"
+  },
+  {
+   "q": "متن: \"علی نے بازار سے دو کلو آم 300 روپے فی کلو کے حساب سے خریدے۔\" سوال: علی نے کل کتنے روپے خرچ کیے؟",
+   "a": "۳۰۰ روپے۔"
+  },
+  {
+   "q": "اس خبر کا خلاصہ لکھیں: حکومت نے اعلان کیا ہے کہ اگلے ماہ سے ملک بھر میں نئے اسکول کھولے جائیں گے تاکہ دیہی علاقوں کے بچوں کو بہتر تعلیم مل سکے۔ وزیر تعلیم کے مطابق پہلے مرحلے میں سو اسکول بنائے جائیں گے۔",
+   "a": "حکومت نے اعلان کیا ہے کہ دیہی علاقوں کے بچوں کو بہتر تعلیم ملے گا، اس لیے مرحلے سو اسکول بنائے جائیں گے۔"
+  },
+  {
+   "q": "Mujhe batao ke Pakistan ka sab se bara sheher kaun sa hai?",
+   "a": "Pakistan 1000 pence (US$1) is worth one thousand rupees. The British shilling was worth one hundred pence, so one hundred rupees would be worth ten shillings."
+  },
+  {
+   "q": "دنیا کا سب سے اونچا پہاڑ کون سا ہے؟",
+   "a": "دنیا کا سب سے اونچا پہاڑ \"ماؤنٹ ایورسٹ\" ہے۔"
+  }
+ ],
+ "minutes": 8.9
+}
