@@ -80,7 +80,10 @@ RELATIONS = {
         ur=("{s} کس نے لکھی؟", "{s} {o} نے لکھی۔"),
         en=("Who wrote {s}?", "{s} was written by {o}.")),
     "province": dict(  # Pakistani cities: which province
-        where="?s wdt:P17 wd:Q843; wdt:P31/wdt:P279* wd:Q515; wdt:P131+ ?o. ?o wdt:P31 wd:Q15058985.",
+        # one to three "located in" steps (city, district, division) to a current province
+        where="?o wdt:P31 wd:Q15058985. FILTER NOT EXISTS { ?o wdt:P576 [] } ?s wdt:P131/wdt:P131?/wdt:P131? ?o; wdt:P17 wd:Q843.",
+        ordered=True,  # bind the six provinces first: the planner otherwise walks every "located in" path
+        cls="?p wdt:P31 wd:Q15058985. ?s wdt:P131/wdt:P131?/wdt:P131? ?p; wdt:P17 wd:Q843.",
         kind="item", popular=8,
         ur=("{s} کس صوبے میں ہے؟", "{s} صوبہ {o} میں ہے۔"),
         en=("Which province is {s} in?", "{s} is in {o}.")),
@@ -112,12 +115,16 @@ def fetch(rel, spec, limit):
     2. Their facts and labels, 150 subjects at a time.
     """
     # For people (millions of items) start from the Urdu articles; for small classes let the planner start from the class.
-    hint = 'hint:Query hint:optimizer "None".' if spec.get("minsl", 8) >= 6 and "wd:Q5" in spec["where"] else ""
-    q1 = f"""SELECT ?s ?sl ?urTitle WHERE {{
-      {hint}
-      ?ua schema:isPartOf <https://ur.wikipedia.org/>; schema:about ?s; schema:name ?urTitle.
-      ?s wikibase:sitelinks ?sl. FILTER(?sl >= {spec.get("minsl", 8)})
-      {_type(spec["where"])}
+    # Pakistani people (P27) and provinces are small sets: start from them, which takes seconds.
+    cls = spec.get("cls", _type(spec["where"]))
+    articles = "?ua schema:isPartOf <https://ur.wikipedia.org/>; schema:about ?s; schema:name ?urTitle."
+    links = f"?s wikibase:sitelinks ?sl. FILTER(?sl >= {spec.get('minsl', 8)})"
+    if "wd:Q5." in cls:
+        body = f'hint:Query hint:optimizer "None".\n{articles}\n{links}\n{cls}'
+    else:
+        body = f"{cls}\n{links}\n{articles}"
+    q1 = f"""SELECT DISTINCT ?s ?sl ?urTitle WHERE {{
+      {body}
     }} LIMIT {limit * 4}"""
     subjects = {}
     for b in sparql(q1):
@@ -131,6 +138,7 @@ def fetch(rel, spec, limit):
     for i in range(0, len(best), 150):
         ids = " ".join("wd:" + k.rsplit("/", 1)[1] for k in best[i:i + 150])
         q2 = f"""SELECT ?s ?sUr ?sEn {value} {labels} ?gender ?enTitle WHERE {{
+          {'hint:Query hint:optimizer "None".' if spec.get("ordered") else ""}
           VALUES ?s {{ {ids} }}
           {spec["where"]}
           ?s rdfs:label ?sUr FILTER(lang(?sUr)="ur"). ?s rdfs:label ?sEn FILTER(lang(?sEn)="en").
