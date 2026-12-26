@@ -1,8 +1,5 @@
 # Lafz v2
 
-A small Urdu and English assistant for the CS-417 (Large Language Models) semester project at NUST.
-
-Haseeb Ullah Butt (CMS 481182) and Ahmad Hassan Tanveer (CMS 457627)
 
 Lafz v2 is [Qwen3.5-0.8B-Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) after two stages of training:
 
