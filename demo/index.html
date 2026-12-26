@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Lafz · Urdu and English assistant</title>
-<meta name="description" content="Lafz is a small Urdu and English assistant built on Qwen2.5-0.5B.">
+<meta name="description" content="Lafz is a small Urdu and English assistant made for CS-417 at NUST.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Lafz%22%3E%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%2323303f%22/%3E%20%20%3Cpath%20d%3D%22M34%2016%2048%2031%2030%2048%2016%2033z%22%20fill%3D%22%23dfe5e3%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -181,7 +181,7 @@ body:not(.chatting) .chip:hover { color: #fff; background: rgba(255, 255, 255, .
 </div>
 
 <script>
-const MODELS = [["Lafz", "Read Urdu first, then learned to chat"], ["Instructions only", "Learned to chat without the Urdu reading"], ["Qwen Instruct", "The original model, for comparison"]];
+let MODELS = [["Lafz", "Read Urdu first, then learned to chat"], ["Instructions only", "Learned to chat without the Urdu reading"], ["Qwen Instruct", "The original model, for comparison"]];
 const EXAMPLES = ["Translate into English: مجھے چائے بہت پسند ہے۔", "کے ٹو کی بلندی کتنی ہے؟", "Give three tips for studying for an exam.", "Who wrote the national anthem of Pakistan?"];
 const $ = s => document.querySelector(s);
 const body = document.body, log = $("#log"), input = $("#input"), send = $("#send"), menu = $("#menu"), pick = $("#pick");
@@ -202,6 +202,12 @@ function drawMenu() {
   $("#pickLabel").textContent = model;
 }
 drawMenu();
+fetch("api/models").then(r => r.ok ? r.json() : null).then(m => {  // the models this server offers
+  if (!Array.isArray(m) || !m.length) return;
+  MODELS = m;
+  if (!MODELS.some(([n]) => n === model)) model = MODELS[0][0];
+  drawMenu();
+}).catch(() => {});
 const closeMenu = () => { menu.classList.remove("open"); pick.setAttribute("aria-expanded", false); };
 pick.addEventListener("click", e => { e.stopPropagation(); const o = !menu.classList.contains("open"); menu.classList.toggle("open", o); pick.setAttribute("aria-expanded", o); });
 menu.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("button"); if (b) { model = b.dataset.m; drawMenu(); closeMenu(); input.focus(); } });

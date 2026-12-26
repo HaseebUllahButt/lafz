@@ -30,13 +30,17 @@ from transformers import (AutoModelForCausalLM, AutoTokenizer, StoppingCriteria,
 
 import ground
 
-MODELS = {
-    "Lafz": os.environ.get("TWO_STAGE_REPO", "two-stage"),
-    "Instructions only": os.environ.get("DIRECT_REPO", "direct"),
-    "Qwen Instruct": os.environ.get("INSTRUCT_REPO", "Qwen/Qwen2.5-0.5B-Instruct"),
-}
+# LAFZ_MODELS lists the models to offer as JSON [[name, repo or path, description], ...]; the first is the default.
+# Without it, the three models of the course demo are offered.
+_models = json.loads(os.environ.get("LAFZ_MODELS", "null")) or [
+    ["Lafz", os.environ.get("TWO_STAGE_REPO", "two-stage"), "Read Urdu first, then learned to chat"],
+    ["Instructions only", os.environ.get("DIRECT_REPO", "direct"), "Learned to chat without the Urdu reading"],
+    ["Qwen Instruct", os.environ.get("INSTRUCT_REPO", "Qwen/Qwen2.5-0.5B-Instruct"), "The original model, for comparison"],
+]
+MODELS = {name: repo for name, repo, _ in _models}
+ABOUT_MODELS = [[name, desc] for name, _, desc in _models]
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-torch.set_num_threads(max(1, os.cpu_count() or 1))
+torch.set_num_threads(int(os.environ.get("THREADS", 0)) or max(1, os.cpu_count() or 1))  # set THREADS in containers
 # Optional llama.cpp backends for CPU servers, e.g. LLAMA_LAFZ=http://127.0.0.1:8080 runs "Lafz"
 # through llama-server with a GGUF file instead of PyTorch (several times faster on a CPU).
 LLAMA = {name: os.environ.get("LLAMA_" + key) for name, key in
@@ -183,7 +187,7 @@ EXAMPLES = [
 ]
 
 with gr.Blocks(title="Lafz (Gradio view)") as demo:
-    gr.Markdown("# Lafz\nA 0.5B Urdu and English assistant. CS-417, NUST. It is a small model, so check facts. "
+    gr.Markdown("# Lafz\nA small Urdu and English assistant. CS-417, NUST. It is a small model, so check facts. "
                 "[Back to the main page](../)")
     name = gr.Radio(list(MODELS), value=list(MODELS)[0], label="Model")
     wiki = gr.Checkbox(value=True, label="Look up facts on Wikipedia")
@@ -208,6 +212,11 @@ if not REPORT.exists():  # running from the repository
 def report():
     return FileResponse(REPORT, media_type="application/pdf", filename="lafz-report.pdf",
                         content_disposition_type="inline")
+
+
+@app.get("/api/models")
+def models():
+    return ABOUT_MODELS
 
 
 @app.get("/api/health")

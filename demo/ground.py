@@ -12,6 +12,7 @@ For facts we use the reading-comprehension format the model saw in SFT
 import ast
 import json
 import operator
+import os
 import re
 import time
 import urllib.error
@@ -38,11 +39,12 @@ TASK = re.compile(r"translat|ترجم|summar|خلاص|\bwrite\b|لکھیں|لک�
 
 ABOUT = re.compile(r"who (are|made|built|created|trained) you|what are you|your name|introduce yourself|"
                    r"آپ کون|تم کون|آپ کا نام|تمہارا نام|آپ کو کس نے|تمہیں کس نے|اپنا تعارف", re.I)
+BASE = os.environ.get("LAFZ_BASE", "Qwen2.5-0.5B")  # the model Lafz was trained from
 ABOUT_EN = ("I am Lafz, a small Urdu and English assistant. I was built for the CS-417 (Large Language Models) "
-            "course at NUST by continuing the training of Qwen2.5-0.5B on Urdu text and then teaching it to "
+            f"course at NUST by continuing the training of {BASE} on Urdu text and then teaching it to "
             "follow instructions. I am small, so please check important facts.")
 ABOUT_UR = ("میں لفظ ہوں، اردو اور انگریزی کا ایک چھوٹا معاون۔ مجھے نسٹ کے CS-417 کورس کے لیے بنایا گیا: "
-            "پہلے Qwen2.5-0.5B کو اردو متن پڑھایا گیا، پھر ہدایات پر عمل کرنا سکھایا گیا۔ "
+            f"پہلے {BASE} کو اردو متن پڑھایا گیا، پھر ہدایات پر عمل کرنا سکھایا گیا۔ "
             "میں چھوٹا ماڈل ہوں، اس لیے اہم باتوں کی تصدیق ضرور کریں۔")
 
 URDU_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
@@ -134,7 +136,7 @@ def _spans(text, lang):
 # Words a question uses where Wikipedia often uses another.
 SYN = {"پیدا": ("ولادت", "پیدائش"), "وفات": ("انتقال", "فوت", "وفات"), "انتقال": ("وفات", "فوت"),
        "born": ("birth",), "died": ("death",), "founded": ("established", "founded"),
-       "لکھا": ("مصنف", "تحریر", "لکھا", "شاعر"), "wrote": ("written", "author", "lyrics", "writer"),
+       "لکھا": ("مصنف", "تحریر", "لکھا", "شاعر", "بول", "تخلیق", "لکھے"), "لکھی": ("مصنف", "تحریر", "لکھی", "تصنیف"), "wrote": ("written", "author", "lyrics", "writer"),
        "اونچا": ("بلند",), "اونچی": ("بلند",), "بڑا": ("بڑی", "وسیع"), "highest": ("tallest", "highest")}
 
 
@@ -162,7 +164,8 @@ def _compact(text):
 
 def _sentences(extract):
     out = []
-    for s in re.split(r"(?<=[۔.!?؟])\s+|\n+", extract):
+    # No break after an initial or a title: "A. G. Chagla", "Dr. Iqbal".
+    for s in re.split(r"(?<!\b[A-Z]\.)(?<!\bDr\.)(?<!\bMr\.)(?<!\bSt\.)(?<=[۔.!?؟])\s+|\n+", extract):
         s = s.strip()
         if 25 <= len(s) <= 450 and not s.startswith(("==", "مزید دیکھیے")):
             out.append(s)
