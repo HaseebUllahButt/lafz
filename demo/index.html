@@ -84,6 +84,15 @@ h1 { margin: 10px 0 0; font-size: clamp(26px, 4.4vw, 38px); font-weight: 600; le
 .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes blink { 30% { opacity: 1; } }
 .err { color: #b4584c; }
+.msg.bot { flex-direction: column; align-items: flex-start; }
+.src { margin: 6px 0 0 14px; font-size: 13px; color: var(--text-2); unicode-bidi: plaintext; animation: pop .35s var(--ease) both; }
+.src a { color: var(--lapis); border-bottom: 1px solid color-mix(in srgb, var(--lapis) 35%, transparent); }
+.src a:hover { border-bottom-color: var(--lapis); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 6px; }
+.menu label { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 15px; }
+.menu label:hover { background: color-mix(in srgb, var(--lapis) 9%, transparent); }
+.menu label small { display: block; font-size: 13px; color: var(--text-2); }
+.menu input { accent-color: var(--lapis); width: 16px; height: 16px; margin: 0; }
 
 /* input */
 .composer { margin-bottom: auto; animation: rise 1s .15s var(--ease) both; }
@@ -173,11 +182,11 @@ body:not(.chatting) .chip:hover { color: #fff; background: rgba(255, 255, 255, .
 
 <script>
 const MODELS = [["Lafz", "Read Urdu first, then learned to chat"], ["Instructions only", "Learned to chat without the Urdu reading"], ["Qwen Instruct", "The original model, for comparison"]];
-const EXAMPLES = ["Translate into English: مجھے چائے بہت پسند ہے۔", "Give three tips for studying for an exam.", "Translate into Urdu: Thank you for your help."];
+const EXAMPLES = ["Translate into English: مجھے چائے بہت پسند ہے۔", "کے ٹو کی بلندی کتنی ہے؟", "Give three tips for studying for an exam.", "Who wrote the national anthem of Pakistan?"];
 const $ = s => document.querySelector(s);
 const body = document.body, log = $("#log"), input = $("#input"), send = $("#send"), menu = $("#menu"), pick = $("#pick");
 const dirOf = t => /^[^A-Za-z\u0600-\u06FF]*[\u0600-\u06FF]/.test(t) ? "rtl" : "ltr";
-let model = MODELS[0][0], busy = false, ctrl = null;
+let model = MODELS[0][0], busy = false, ctrl = null, wiki = localStorage.getItem("lafz-wiki") !== "off";
 
 const swap = $("#swap"), WORDS = ["Urdu.", "English."];
 let w = 0;
@@ -188,13 +197,15 @@ setInterval(() => {
 }, 3200);
 
 function drawMenu() {
-  menu.innerHTML = MODELS.map(([n, d]) => `<button type="button" role="menuitemradio" aria-checked="${n === model}" class="${n === model ? "on" : ""}" data-m="${n}">${n}<small>${d}</small></button>`).join("");
+  menu.innerHTML = MODELS.map(([n, d]) => `<button type="button" role="menuitemradio" aria-checked="${n === model}" class="${n === model ? "on" : ""}" data-m="${n}">${n}<small>${d}</small></button>`).join("")
+    + `<hr><label><input type="checkbox" id="wiki" ${wiki ? "checked" : ""}><span>Look up facts<small>Answer factual questions from Wikipedia</small></span></label>`;
   $("#pickLabel").textContent = model;
 }
 drawMenu();
 const closeMenu = () => { menu.classList.remove("open"); pick.setAttribute("aria-expanded", false); };
 pick.addEventListener("click", e => { e.stopPropagation(); const o = !menu.classList.contains("open"); menu.classList.toggle("open", o); pick.setAttribute("aria-expanded", o); });
-menu.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { model = b.dataset.m; drawMenu(); closeMenu(); input.focus(); } });
+menu.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("button"); if (b) { model = b.dataset.m; drawMenu(); closeMenu(); input.focus(); } });
+menu.addEventListener("change", e => { if (e.target.id === "wiki") { wiki = e.target.checked; localStorage.setItem("lafz-wiki", wiki ? "on" : "off"); } });
 document.addEventListener("click", closeMenu);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
 
@@ -212,6 +223,18 @@ function bubble(role, text) {
   const b = document.createElement("div"); b.className = "bubble"; b.textContent = text; b.dir = dirOf(text);
   row.append(b); log.append(row); log.scrollTop = log.scrollHeight; return b;
 }
+function readMeta(h) {
+  try { return h ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h), c => c.charCodeAt(0)))) : {}; } catch { return {}; }
+}
+function note(b, meta) {
+  const line = document.createElement("div"); line.className = "src";
+  if (meta.kind === "fact" && meta.sources?.length) {
+    line.append("From Wikipedia: ");
+    meta.sources.forEach((s, i) => { const a = document.createElement("a"); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = s.title; if (i) line.append(", "); line.append(a); });
+  } else if (meta.kind === "math") line.textContent = "Calculated exactly, not by the model";
+  else return;
+  b.parentElement.append(line); log.scrollTop = log.scrollHeight;
+}
 const STOP = '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.5"/></svg>', UP = send.innerHTML;
 
 async function ask(text) {
@@ -220,10 +243,11 @@ async function ask(text) {
   bubble("user", text);
   const b = bubble("bot", ""); b.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
   busy = true; send.disabled = false; send.innerHTML = STOP; send.setAttribute("aria-label", "Stop");
-  ctrl = new AbortController(); let out = "";
+  ctrl = new AbortController(); let out = "", meta = {};
   try {
-    const r = await fetch("api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: text, model }), signal: ctrl.signal });
+    const r = await fetch("api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: text, model, wiki }), signal: ctrl.signal });
     if (!r.ok) throw new Error(r.status === 429 ? "Two people are using Lafz right now. Send your message again in a moment." : "Lafz could not answer. Send your message again.");
+    meta = readMeta(r.headers.get("x-lafz-meta"));
     const reader = r.body.getReader(), dec = new TextDecoder();
     for (;;) {
       const { done, value } = await reader.read(); if (done) break;
@@ -232,6 +256,7 @@ async function ask(text) {
     }
   } catch (e) { if (e.name !== "AbortError") { b.classList.add("err"); b.textContent = e.message; } }
   if (!out.trim() && !b.classList.contains("err")) b.parentElement.remove();
+  else if (out.trim()) note(b, meta);
   busy = false; send.innerHTML = UP; send.setAttribute("aria-label", "Send"); grow(); input.focus();
 }
 </script>
