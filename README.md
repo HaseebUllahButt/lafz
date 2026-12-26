@@ -25,7 +25,10 @@ We compare four models: the untouched base, the official Qwen2.5-0.5B-Instruct, 
 | `ablation/urdu_share.py` | Question 1: the same CPT budget with 100%, 75%, 50% and 25% Urdu |
 | `eval/` | Judge instructions and scores |
 | `notebooks/` | The same pipeline as Kaggle and Colab notebooks |
-| `demo/` | Gradio chat demo |
+| `demo/` | Chat demo: Wikipedia lookup for facts, exact arithmetic, fixed answers about Lafz, and the model for everything else |
+| `v2/` | Lafz v2: open data, Qwen3.5-0.8B, training and evaluation (see below) |
+| `data/wikifacts.py` | Verified Urdu and English fact questions from Wikidata, used in v2 |
+| `space/` | Page and requirements for a Hugging Face Space |
 | `results/` | Training logs, perplexity, judge scores and the ablation |
 | `report/` | Technical report |
 
@@ -59,3 +62,32 @@ The full pipeline takes about five hours on a T4. The seed is 417, and both Qwen
 - **Extra (weight merging):** blending Lafz with the CPT-only model lowers perplexity in both languages, but the judges score the blends lower (45 to 54 against 65 to 68). Lafz stays the demo model. Code: [`experiments/lafz-weight-merging.py`](experiments/lafz-weight-merging.py), results in `results/merge/`.
 
 Details, charts and failure cases are in the report.
+
+## Lafz v2
+
+Lafz v2 retrains the assistant from [Qwen3.5-0.8B-Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) on open data only:
+
+- 40M tokens of Urdu and English reading
+- 61,001 instruction rows, including 13,400 Wikidata facts checked against their Wikipedia passage
+
+It trained in about 8 hours on one RTX 5060 Ti. Everything is in [`v2/`](v2/README.md).
+
+- **Weights:** https://huggingface.co/ahmedkhubaib7/lafz-v2
+- **Results:** `results/v2/`
+
+| Test | Lafz v1 | **Lafz v2** |
+|---|---:|---:|
+| Urdu bits per character, held-out documents (lower is better) | 2.03 | **1.36** |
+| UrduMMLU, 2,000 questions (chance 25%) | 23.7% | **35.6%** |
+| Belebele, Urdu script, 900 questions | 22.2% | **49.9%** |
+| Belebele, Roman Urdu, 900 questions | 28.4% | 30.0% |
+| Facts about subjects never trained on, 847 questions, no lookup | 12.4% | **25.4%** |
+
+To chat with v2 on your own machine:
+
+```
+pip install torch "transformers==5.15.1" "gradio==5.50.0" fastapi uvicorn regex python-dateutil
+LAFZ_MODELS='[["Lafz v2","ahmedkhubaib7/lafz-v2","Qwen3.5-0.8B after Urdu reading and instruction tuning"]]' LAFZ_BASE="Qwen3.5-0.8B" python demo/app.py
+```
+
+Then open http://127.0.0.1:7860.

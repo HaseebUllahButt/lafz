@@ -24,7 +24,7 @@ import gradio as gr
 import torch
 import uvicorn
 from fastapi import FastAPI
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from transformers import (AutoModelForCausalLM, AutoTokenizer, StoppingCriteria, StoppingCriteriaList,
                           TextIteratorStreamer)
 
@@ -210,6 +210,8 @@ if not REPORT.exists():  # running from the repository
 
 @app.get("/report.pdf")
 def report():
+    if not REPORT.exists():  # a deployment without the PDF: send readers to the repository's copy
+        return RedirectResponse("https://github.com/HaseebUllahButt/lafz/blob/main/report/report.pdf")
     return FileResponse(REPORT, media_type="application/pdf", filename="lafz-report.pdf",
                         content_disposition_type="inline")
 
