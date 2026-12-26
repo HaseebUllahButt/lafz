@@ -131,6 +131,7 @@ def main():
 
     ur = list(wikipedia_ur(raw, stats)) + list(fineweb_ur(raw, stats)) + list(literature(raw, stats))
     stats["ur_docs_after_filter"] = len(ur)
+    print("urdu documents after filtering:", len(ur), flush=True)
     bad = boilerplate([d for d in ur if d[0] == "ur_web"])
     stats["boilerplate_lines"] = len(bad)
     seen, docs = set(), []
@@ -146,7 +147,7 @@ def main():
             stats["dupes_" + src] += 1
             continue
         seen.add(key)
-        docs.append((src, text))
+        docs.append((src, text[:50000]))  # a whole book would crowd out everything else
     rng.shuffle(docs)
 
     # Mix by token budget: literature in full, the rest split evenly between Wikipedia and the web.
@@ -155,6 +156,8 @@ def main():
     batch = []
 
     def flush():
+        if not batch:
+            return
         ids = tok([t for _, t in batch], add_special_tokens=False)["input_ids"]
         for (s, t), x in zip(batch, ids):
             if tokens[s] >= budget[s]:
@@ -175,6 +178,7 @@ def main():
         if sum(tokens[s] for s in ("ur_lit", "ur_wiki", "ur_web")) >= args.ur_tokens:
             break
     flush()
+    print("urdu tokens:", dict(tokens), flush=True)
     budget["en_wiki"] = args.en_tokens
     en_docs = list(wikipedia_en(stats, chars=args.en_tokens * 4.6))
     for j, (src, text) in enumerate(en_docs):
