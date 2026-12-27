@@ -39,6 +39,7 @@ def smooth(xs, k):
 def save(fig, name):
     fig.tight_layout(pad=0.4)
     fig.savefig(OUT / f"{name}.pdf")
+    fig.savefig(OUT / f"{name}.png", dpi=220, facecolor="white")  # for the README
     plt.close(fig)
 
 

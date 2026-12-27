@@ -1,34 +1,77 @@
-# Lafz v2
+<p align="center"><img src="demo/logo.svg" width="64" alt=""></p>
 
+<h1 align="center">Lafz · لفظ</h1>
 
-Lafz v2 is [Qwen3.5-0.8B-Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) after two stages of training:
+<p align="center">
+A small Urdu and English assistant, built twice: on Qwen2.5-0.5B for the CS-417 brief (v1), and on Qwen3.5-0.8B with open data and a Wikipedia lookup (v2).
+</p>
 
-1. **Urdu reading (continual pre-training):** 40 million tokens of Urdu and English text.
-2. **Instruction tuning:** 61,001 examples, including 13,446 facts from Wikidata, each checked against its Wikipedia passage.
+<p align="center">
+<a href="https://huggingface.co/spaces/ahmedkhubaib7/lafz"><b>Chat online</b></a> ·
+<a href="https://huggingface.co/ahmedkhubaib7/lafz-v1">Weights v1</a> ·
+<a href="https://huggingface.co/ahmedkhubaib7/lafz-v2">Weights v2</a> ·
+<a href="report/lafz.pdf">Report (PDF)</a> ·
+<a href="results/lafz-results.xlsx">All results (xlsx)</a>
+</p>
 
-All the training data is open, and the whole build runs on one 16 GB GPU in about 8 hours. The demo looks up factual questions on Wikipedia, shows the source, and calculates arithmetic exactly instead of asking the model.
+<p align="center"><a href="https://huggingface.co/spaces/ahmedkhubaib7/lafz"><img src="docs/demo.jpg" width="820" alt="The Lafz chat page, with a model menu set to Lafz v2"></a></p>
 
-- **Chat with it online:** https://huggingface.co/spaces/ahmedkhubaib7/lafz
-- **Weights:** https://huggingface.co/ahmedkhubaib7/lafz-v2 (branches `reading` and `fp32` hold the checkpoint after the reading stage and the full-precision weights)
-- **Code for v2:** [`v2/`](v2/README.md), plus `data/wikifacts.py` and `demo/`
-- **Results:** `results/v2/` (v2), and `results/` with the [report](report/report.pdf) (v1)
+**Authors:** Haseeb Ullah Butt (481182), Ahmad Hassan Tanveer (457627), Khubaib Ahmed (467487), Hamid Sarfaraz (453812). CS-417, NUST SEECS.
 
-## v1 and v2 compared
+## The two models
 
-Both models were given the same tests by `v2/evaluate.py`.
+| | **Lafz v1**, the course submission | **Lafz v2**, beyond the brief |
+|---|---|---|
+| Base model | Qwen2.5-0.5B (494M) | Qwen3.5-0.8B-Base (752M language, plus a frozen vision tower) |
+| Urdu reading (CPT) | 10.0M tokens: 75% Urdu from our Assignment 1 corpus, 25% English Wikipedia | 40.2M tokens: Urdu Wikipedia, FineWeb-2 and Wikisource, 25% English Wikipedia |
+| Instruction tuning (SFT) | 36,719 ChatML rows, about half written by a teacher model | 61,001 ChatML rows from open data, including 13,446 Wikidata facts checked against Wikipedia |
+| Hardware and time | one T4, 2.3 h | one RTX 5060 Ti (16 GB), 8.1 h |
+| Weights | [ahmedkhubaib7/lafz-v1](https://huggingface.co/ahmedkhubaib7/lafz-v1) (`main`, and `direct` for SFT only) | [ahmedkhubaib7/lafz-v2](https://huggingface.co/ahmedkhubaib7/lafz-v2) (`main`, `reading`, `fp32`) |
+| Code | `data/`, `pipeline/`, `notebooks/`, `ablation/`, `experiments/` | `v2/`, `data/wikifacts.py` |
 
-| Test | Lafz v1 | **Lafz v2** | Change |
-|---|---:|---:|---|
-| Urdu bits per character, 600 held-out documents (lower is better) | 2.027 | **1.364** | 33% lower |
-| English bits per character (lower is better) | 0.945 | **0.906** | 4% lower |
-| UrduMMLU, 2,000 questions (chance is 25%) | 23.7% | **35.6%** | v1 was at chance |
-| Belebele reading comprehension, Urdu script, 900 questions | 22.2% | **49.9%** | more than doubled |
-| Belebele, Roman Urdu, 900 questions | 28.4% | **30.0%** | still weak |
-| Facts about subjects never trained on, 847 questions, no lookup | 12.4% | **25.4%** | doubled |
+Both models run in the same demo, which can look factual questions up in Wikipedia before answering. The menu next to the message box switches between them.
 
-Bits per character is used instead of perplexity because the two models have different tokenizers, so their perplexities are not comparable.
+## Lafz v1 results
 
-### The same questions, answered from memory (no Wikipedia lookup)
+v1 follows the brief: the specified base model, our own corpus with a 25% English replay buffer, ChatML SFT, perplexity and an LLM judge against both Qwen baselines, and the two research questions.
+
+| Model | Urdu test PPL | English test PPL | Judge score, out of 120 (Claude / GPT) |
+|---|---:|---:|---:|
+| Qwen2.5-0.5B (base) | 28.52 | **27.62** | 10 / 14 |
+| Qwen2.5-0.5B-Instruct | 35.19 | 30.70 | 25 / 26 |
+| SFT only (direct) | 22.59 | 37.50 | **65 / 64** |
+| **Lafz v1 (CPT then SFT)** | **17.57** | 34.76 | **65 / 64** |
+
+The judges graded a blind sheet of replies to 60 unseen prompts: question answering, summarisation and translation, ten of each per language. Each reply got 0, 1 or 2 marks.
+
+![v1 training: CPT loss, validation perplexity in Urdu and English, and SFT dev loss with and without CPT](report/figures/v1_training.png)
+
+- **Question 1, how much Urdu?** More Urdu always gives better Urdu. English suffers only when the English replay is removed completely. The 75/25 mix keeps 96% of the Urdu gain without hurting English, so v2 uses it too.
+- **Question 2, CPT then SFT, or SFT only?** CPT first gives much lower perplexity in both languages (Urdu 17.6 against 22.6). Judged answer quality is a tie (sign test p = 0.82).
+- **Extra, weight merging:** blending Lafz with the CPT-only model lowers perplexity in both languages, but the judges score the blends lower (45 to 54, against 65 to 68). The code is in [`experiments/lafz-weight-merging.py`](experiments/lafz-weight-merging.py) and the results in `results/merge/`.
+
+<p align="center"><img src="report/figures/ablation.png" width="560" alt="Urdu and English perplexity after CPT with 100, 75, 50 and 25 percent Urdu"></p>
+
+## Lafz v2 results
+
+`v2/evaluate.py` gave every model the same tests. Bits per character replaces perplexity because the models use different tokenizers.
+
+| Test | Lafz v1 | Qwen3.5-0.8B-Base | v2 after CPT | **Lafz v2** |
+|---|---:|---:|---:|---:|
+| Urdu bits per character, 600 held-out documents (lower is better) | 2.027 | 1.617 | **1.270** | 1.364 |
+| English bits per character (lower is better) | 0.945 | 0.849 | **0.836** | 0.906 |
+| UrduMMLU, 2,000 questions (chance 25%) | 23.7% | 24.5% | 23.7% | **35.6%** |
+| Belebele reading comprehension, Urdu script, 900 questions | 22.2% | 25.1% | 23.6% | **49.9%** |
+| Belebele, Roman Urdu, 900 questions | 28.4% | 24.6% | 22.9% | **30.0%** |
+| Facts about subjects never trained on, 847 questions, no lookup | 12.4% | 10.9% | 19.8% | **25.4%** |
+
+![Accuracy and bits per character of v1, the Qwen3.5 base, v2 after CPT and v2](report/figures/v1_v2.png)
+
+The multiple-choice gains appear only after SFT: the base and CPT checkpoints never learned to answer a chat prompt with a single letter, so they score near chance.
+
+![v2 training: CPT loss and SFT loss](report/figures/v2_training.png)
+
+### The same questions, answered from memory (no lookup)
 
 | Question | Lafz v1 | Lafz v2 |
 |---|---|---|
@@ -46,7 +89,23 @@ Bits per character is used instead of perplexity because the two models have dif
 
 The full replies to all 20 prompts are in `results/v2/eval_v1.json` and `results/v2/eval_lafz-v2.json`.
 
-## What changed from v1
+## The Wikipedia lookup
+
+A 0.8B model cannot hold reliable facts. For factual questions, the demo finds a short Wikipedia passage. It gives the passage to the model in the reading-comprehension format the model was trained on, and shows the source under the answer. If the model replies that the passage does not help, the demo drops the passage and the source, and the model answers from memory.
+
+On the 847 held-out fact questions, which v2 never saw in training (`v2/eval_lookup.py`, through the live demo):
+
+| | Lookup off | **Lookup on** |
+|---|---:|---:|
+| All questions | 24.8% | **57.0%** |
+| English | 35.9% | **73.8%** |
+| Urdu | 13.7% | **40.2%** |
+
+The lookup fixed 295 answers and broke 22.
+
+![Accuracy by relation with the lookup off and on](report/figures/lookup.png)
+
+## What changed from v1 to v2
 
 | | Lafz v1 | Lafz v2 | Why |
 |---|---|---|---|
@@ -58,55 +117,52 @@ The full replies to all 20 prompts are in `results/v2/eval_v1.json` and `results
 | **Block length** | 1,025 tokens | 2,049 tokens | longer context during reading |
 | **Instruction data** | 36,719 rows, about half written by teacher models | 61,001 rows from open datasets plus our own checked facts (details in [`v2/README.md`](v2/README.md)) | no teacher-model text, more Urdu tasks, real facts |
 | **Facts** | none in particular | 13,446 Wikidata rows about countries, Pakistani people, cities and provinces, mountains, rivers, universities and books, each answer checked against its Wikipedia passage | v1 got capitals, provinces and heights wrong |
-| **Reading a passage** | some reading-comprehension rows | 9,896 UQA rows plus 6,162 fact rows with a passage, including ones where the passage lacks the answer and the model must say so | answering from a passage is what the demo's lookup relies on |
+| **Reading a passage** | some reading-comprehension rows | 9,896 UQA rows plus 6,162 fact rows with a passage, including ones where the passage lacks the answer and the model must say so | answering from a passage is what the lookup relies on |
 | **Identity** | none | 242 rows | v1 called itself a computer scientist |
 | **Held-out test** | 60 prompts graded by LLM judges | 10% of Wikidata subjects never trained on (847 questions), 626 held-out documents, UrduMMLU, Belebele and 20 fixed prompts | numbers that can be checked and repeated |
 | **Hardware** | one T4, fp16 autocast | one RTX 5060 Ti (16 GB), bf16 autocast, 8-bit AdamW, chunked loss, linear-attention kernels | fits a 248k vocabulary and 2,048-token blocks in 16 GB |
-| **Training time** | about 5 hours | 5.6 h of reading, 2.5 h of instruction tuning | |
 | **Software** | transformers 4.49.0 | transformers 5.15.1, torch 2.11, triton-windows 3.7.1, flash-linear-attention 0.6.2 | Qwen3.5 needs transformers 5 |
-| **Weights** | Kaggle | Hugging Face, public | |
-| **Online demo** | a server of our own | a free static Hugging Face Space for the page, and a GPU on Modal that sleeps when nobody is chatting | no PC or server of ours has to stay on |
 
-### What changed in the demo
+## The demo
 
-The demo code (`demo/`) works with both versions:
+`demo/` serves both models from one page:
 
-- **Fact lookup:** factual questions get a short Wikipedia passage, given to the model in the reading format it was trained on. The source is shown under the answer. If the model says the passage does not help, it answers from memory and no source is shown. A switch in the model menu turns the lookup off.
+- **Model menu:** v1 and v2 sit side by side, so the same question can be put to both.
+- **Wikipedia lookup:** described [above](#the-wikipedia-lookup). The **Look up facts** switch in the model menu turns it off.
 - **Copying numbers exactly:** answers built from a passage turn the repetition penalty off. That penalty also covers the prompt, and it made v1 copy 1877 as 1879.
-- **Fixed answers:** questions about Lafz itself get a fixed, correct answer, and plain arithmetic is calculated, not generated.
-- **Stopping:** Stop or a closed tab now ends generation on the server, and a reply ends when the model starts repeating a sentence.
+- **Fixed answers:** questions about Lafz itself get a fixed answer that names the right base model, and plain arithmetic is calculated, not generated.
+- **Stopping:** Stop or a closed tab ends generation on the server, and a reply ends when the model starts repeating a sentence.
 - **Configuration:**
-  - `LAFZ_MODELS` chooses which models the page offers.
-  - `LAFZ_BASE` names the base model in the answer about Lafz.
+  - `LAFZ_MODELS` lists the models to offer as `[[name, repo, description, base], ...]`.
   - `THREADS` sets the CPU thread count.
   - An optional llama.cpp backend can be used on CPU servers.
-- **A separate server:** the page can call a chat server on another address (the `lafz-api` meta tag), so it can be hosted on its own; `LAFZ_CORS` lists the pages allowed to call the server. While a sleeping server wakes up, the page says so.
+  - `LAFZ_CORS` lists the pages on other sites that may call the server; the page finds the server through its `lafz-api` meta tag.
 - **Tests:** offline tests in `demo/test_ground.py`.
 
-## Chat with v2 on your own machine
+### Chat on your own machine
 
 ```
 pip install torch "transformers==5.15.1" "gradio==5.50.0" fastapi uvicorn regex python-dateutil
-LAFZ_MODELS='[["Lafz v2","ahmedkhubaib7/lafz-v2","Qwen3.5-0.8B after Urdu reading and instruction tuning"]]' LAFZ_BASE="Qwen3.5-0.8B" python demo/app.py
+LAFZ_MODELS='[["Lafz v2","ahmedkhubaib7/lafz-v2","Qwen3.5-0.8B","Qwen3.5-0.8B"],["Lafz v1","ahmedkhubaib7/lafz-v1","Qwen2.5-0.5B","Qwen2.5-0.5B"]]' python demo/app.py
 ```
 
 Open http://127.0.0.1:7860.
-- **Where it runs:** on a GPU if there is one; otherwise on the CPU in float32, at a few words a second.
+- **Where it runs:** on a GPU if there is one; otherwise on the CPU in float32, at a few words a second. Leave one model out of `LAFZ_MODELS` to save memory.
 - **Offline use:** after the first run, `HF_HUB_OFFLINE=1` keeps it offline. Untick **Look up facts** so it does not contact Wikipedia either.
-- **On Windows PowerShell,** set the variables first: `$env:LAFZ_MODELS='...'; $env:LAFZ_BASE="Qwen3.5-0.8B"`.
+- **On Windows PowerShell,** set the variable first: `$env:LAFZ_MODELS='...'`.
 
-## The online demo
+### The online demo
 
-https://huggingface.co/spaces/ahmedkhubaib7/lafz runs on two free services:
+https://huggingface.co/spaces/ahmedkhubaib7/lafz runs on two services:
 
 | Part | Where | Cost |
 |---|---|---|
 | The page (`demo/index.html`, built by `deploy/build_space.py`) | a static Hugging Face Space | free |
-| The model and the Wikipedia lookup (`demo/app.py`, served by `deploy/modal_app.py`) | Modal, on an L4 GPU (or an A10G or T4 when no L4 is free) | Modal's monthly free credits |
+| Both models and the lookup (`demo/app.py`, served by `deploy/modal_app.py`) | Modal, on an L4 GPU (or an A10G or T4 when no L4 is free) | Modal credits, only while someone is chatting |
 
 - **When nobody is chatting,** the GPU shuts down after 5 minutes. The first message after that wakes it in about 15 to 20 seconds; replies then take 1 to 3 seconds.
-- **At most one GPU** runs at a time, so it cannot use more than one GPU's worth of credits.
-- **The weights** are copied from the Hugging Face repo into the server's image when it is built, so the server does not download them on every start.
+- **At most one GPU** runs at a time.
+- **The weights** are copied into the server's image when it is built, so they are not downloaded on every start.
 
 To put it online, from the repository folder:
 
@@ -120,84 +176,9 @@ hf upload <user>/<space> ../lafz-data/release/space-static . --repo-type space
 
 To take it offline: `modal app stop lafz-v2`. The page then says that Lafz could not answer.
 
-Hugging Face's own GPU Spaces (ZeroGPU) and Gradio Spaces now need a PRO account, which is why the model runs on Modal.
+## Rebuild
 
-## Rebuild v2
-
-The commands, with the instruction mix and data licences, are in [`v2/README.md`](v2/README.md) and [`v2/SOURCES.md`](v2/SOURCES.md):
-
-1. `v2/fetch.py` downloads the open data.
-2. `data/wikifacts.py` builds the facts.
-3. `v2/build_cpt.py` and `v2/build_sft.py` build the training sets.
-4. `v2/train.py` runs the two training stages.
-5. `v2/evaluate.py` scores the checkpoints.
-
-The seed is 417 everywhere.
-
-**On Qwen2.5-0.5B instead (the same base model as v1):** set `LAFZ_BASE_MODEL=Qwen/Qwen2.5-0.5B` before `v2/fetch.py`, and run `v2/build_cpt.py --ur-tokens 45e6 --keep-heldout`.
-- **Why 45M Urdu tokens:** Qwen2.5's tokenizer needs about 50% more tokens per Urdu word, so this budget gives the model the same amount of Urdu text as v2 read.
-- **Why `--keep-heldout`:** it keeps the same 626 held-out documents, and leaves them out of training, so the results stay comparable with v1 and v2.
-- `v2/train.py` and `v2/evaluate.py` work with either base model.
-
-## Known limits
-
-- It is a 0.8B model. From memory it still gets some facts wrong (Jinnah's birth year, the anthem's writer); with the lookup, the demo answers both correctly in Urdu.
-- In English, it names the anthem's composer (Chagla) instead of its lyricist, even though the passage names both.
-- Original Urdu poetry is weak, and Roman Urdu is only a little above chance.
-- Each message is answered on its own; earlier turns are not remembered.
-- English answers longer than about 250 tokens are cut off.
-
-## Repository
-
-| Path | What it does |
-| --- | --- |
-| `v2/fetch.py` | Downloads the open data for v2 and the base model |
-| `v2/build_cpt.py` | Cleans, filters and deduplicates the reading data, holds out documents, and packs 2,049-token blocks |
-| `v2/build_sft.py` | Builds the instruction mix and the held-out fact test |
-| `v2/train.py` | Both training stages for v2, with resumable checkpoints |
-| `v2/evaluate.py` | Bits per character, UrduMMLU, Belebele, held-out facts and fixed prompts |
-| `data/wikifacts.py` | Verified Urdu and English fact questions from Wikidata |
-| `demo/` | The chat demo (`app.py`, `ground.py`, `index.html`) and its tests |
-| `deploy/modal_app.py` | The online demo's server: `demo/app.py` on a Modal GPU that sleeps when idle |
-| `deploy/build_space.py` | Builds the static Hugging Face Space that hosts the chat page |
-| `space/` | A Gradio Space setup for the whole demo (Gradio Spaces now need a PRO account) |
-| `results/v2/` | Evaluation of v1, the base, the base after reading, and v2 |
-| `data/prep_cpt.py` | v1: cleans the Assignment 1 corpus, adds the English replay buffer and packs 1,025-token blocks |
-| `data/gen_sft.py`, `data/build_sft.py` | v1: write instruction rows with teacher models, then remove duplicates and anything close to a test prompt |
-| `data/stats/` | v1: counts for both datasets |
-| `pipeline/` | v1: training on a T4 (`train.py`), the full run (`run.py`, `browser.py`), perplexity and test replies (`answer.py`), the judge sheet (`paper.py`) |
-| `ablation/urdu_share.py` | v1, question 1: the same reading budget with 100%, 75%, 50% and 25% Urdu |
-| `experiments/` | v1: weight merging |
-| `eval/` | v1: judge instructions and scores |
-| `notebooks/` | v1: the pipeline as Kaggle and Colab notebooks |
-| `results/` | v1: training logs, perplexity, judge scores and the ablation |
-| `report/` | Technical report (v1) |
-
-## Lafz v1 (the course submission)
-
-Lafz v1 is Qwen2.5-0.5B after:
-- **reading** 10 million tokens: 75% Urdu from our Assignment 1 corpus, 25% English Wikipedia;
-- **instruction tuning** on 36,719 bilingual rows in ChatML.
-
-It was compared with three other models: the untouched base, the official Qwen2.5-0.5B-Instruct, and a direct instruction tuning of the base with the same rows.
-
-- **Live demo (v1):** https://lafz.130-210-33-163.sslip.io
-- **Weights:** https://www.kaggle.com/models/justletmehaveaname/lafz-qwen2-5-0-5b (variations `two-stage`, `direct` and `cpt`)
-- **Report:** [`report/report.pdf`](report/report.pdf)
-- **All v1 results in one sheet:** https://docs.google.com/spreadsheets/d/1qagSnall2eJjlugQXoZPsA36MEnRl4mujmEKhIBg0Io (perplexity, judge scores, Urdu share, weight merging, facts, seeds, and every test answer with its grades)
-
-| Model | Urdu test PPL | English test PPL | Judge score (Claude / GPT, out of 120) |
-|---|---:|---:|---:|
-| Qwen2.5-0.5B (base) | 28.52 | 27.62 | 10 / 14 |
-| Qwen2.5-0.5B-Instruct | 35.19 | 30.70 | 25 / 26 |
-| SFT only (direct) | 22.59 | 37.50 | 65 / 64 |
-| **Lafz v1 (CPT then SFT)** | **17.57** | 34.76 | 65 / 64 |
-
-- **Question 1 (Urdu share):** more Urdu always gives better Urdu. English only suffers when the English replay buffer is removed completely. The 75/25 mix keeps 96% of the Urdu gain without hurting English, so v2 uses the same mix.
-- **Question 2 (CPT then SFT, or SFT only):** CPT then SFT is clearly better on perplexity in both languages. Judged answer quality is a tie on the 60 prompts.
-- **Extra (weight merging):** blending Lafz with the CPT-only model lowers perplexity in both languages, but the judges score the blends lower (45 to 54 against 65 to 68). Code: [`experiments/lafz-weight-merging.py`](experiments/lafz-weight-merging.py), results in `results/merge/`.
-
-### Run v1
+### v1
 
 Use one T4 GPU, with `transformers==4.49.0` and `tokenizers==0.21.4`.
 
@@ -205,4 +186,60 @@ Use one T4 GPU, with `transformers==4.49.0` and `tokenizers==0.21.4`.
 - **Colab:** open `notebooks/Lafz-Colab.ipynb`, choose a T4 and run all. Each finished stage is saved to Drive, so a stopped session can continue.
 - **Ablation:** run `ablation/urdu_share.py` on a GPU machine with the same inputs.
 
-The full v1 pipeline takes about five hours on a T4. The seed is 417, and both Qwen models are pinned to exact revisions.
+The full v1 pipeline, with the baselines and the ablation, takes about five hours on a T4. The seed is 417, and both Qwen models are pinned to exact revisions.
+
+### v2
+
+The commands, the instruction mix and the data licences are in [`v2/README.md`](v2/README.md) and [`v2/SOURCES.md`](v2/SOURCES.md):
+
+1. `v2/fetch.py` downloads the open data.
+2. `data/wikifacts.py` builds the facts.
+3. `v2/build_cpt.py` and `v2/build_sft.py` build the training sets.
+4. `v2/train.py` runs the two training stages.
+5. `v2/evaluate.py` scores the checkpoints, and `v2/eval_lookup.py` scores the lookup through a running demo.
+
+The seed is 417 everywhere.
+
+**The v2 recipe on Qwen2.5-0.5B (v1's base):** set `LAFZ_BASE_MODEL=Qwen/Qwen2.5-0.5B` before `v2/fetch.py`, and run `v2/build_cpt.py --ur-tokens 45e6 --keep-heldout`.
+- **Why 45M Urdu tokens:** Qwen2.5's tokenizer needs about 50% more tokens per Urdu word, so this budget gives the model the same amount of Urdu text as v2 read.
+- **Why `--keep-heldout`:** it keeps the same 626 held-out documents out of training, so the results stay comparable with v1 and v2.
+
+### Report and results
+
+- `report/lafz.tex` is the report (XeLaTeX, with the Amiri font for Urdu). `report/figures.py` draws its figures from the logs in `results/`.
+- `results/make_sheet.py` builds `results/lafz-results.xlsx`, with the v1 sheets, v1 against v2, v2 training, the v2 data mix, the lookup and every lookup answer.
+- The original v1 report is kept in `report/report.pdf`.
+
+## Known limits
+
+- Both are small models. From memory they still get facts wrong; with the lookup, v2 answers Jinnah's birth year and the anthem's writer correctly in Urdu.
+- In English, v2 names the anthem's composer (Chagla) instead of its lyricist, even though the passage names both.
+- Both answer Roman Urdu in English, and Roman Urdu understanding is only a little above chance.
+- Original Urdu poetry is weak.
+- Each message is answered on its own; earlier turns are not remembered.
+- English answers longer than about 250 tokens are cut off.
+
+## Repository
+
+| Path | What it does |
+| --- | --- |
+| `data/prep_cpt.py` | v1: cleans the Assignment 1 corpus, adds the English replay buffer and packs 1,025-token blocks |
+| `data/gen_sft.py`, `data/build_sft.py` | v1: write instruction rows with teacher models, then remove duplicates and anything close to a test prompt |
+| `data/stats/` | v1: counts for both datasets |
+| `pipeline/` | v1: training on a T4 (`train.py`), the full run (`run.py`, `browser.py`), perplexity and test replies (`answer.py`), the judge sheet (`paper.py`) |
+| `ablation/urdu_share.py` | v1, question 1: the same reading budget with 100%, 75%, 50% and 25% Urdu |
+| `experiments/` | v1: weight merging |
+| `eval/` | v1: judge instructions |
+| `notebooks/` | v1: the pipeline as Kaggle and Colab notebooks |
+| `v2/fetch.py` | v2: downloads the open data and the base model |
+| `v2/build_cpt.py` | v2: cleans, filters and deduplicates the reading data, holds out documents, and packs 2,049-token blocks |
+| `v2/build_sft.py` | v2: builds the instruction mix and the held-out fact test |
+| `v2/train.py` | v2: both training stages, with resumable checkpoints |
+| `v2/evaluate.py`, `v2/eval_lookup.py` | v2: bits per character, UrduMMLU, Belebele, held-out facts, fixed prompts, and the lookup |
+| `data/wikifacts.py` | v2: verified Urdu and English fact questions from Wikidata |
+| `demo/` | The chat demo for both models (`app.py`, `ground.py`, `index.html`) and its tests |
+| `deploy/` | The online demo: the Modal server (`modal_app.py`) and the static Space (`build_space.py`) |
+| `space/` | A Gradio Space setup for the whole demo (Gradio Spaces now need a PRO account) |
+| `results/` | v1: training logs, perplexity, judge scores, the ablation and merging; `results/v2/`: v2 evaluations and training curves; `lafz-results.xlsx`: everything in one workbook |
+| `report/` | The report (`lafz.tex`, `lafz.pdf`), its figures, and the original v1 report |
+| `docs/` | Images for this README |
