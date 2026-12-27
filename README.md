@@ -8,7 +8,8 @@ Lafz v2 is [Qwen3.5-0.8B-Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) af
 
 All the training data is open, and the whole build runs on one 16 GB GPU in about 8 hours. The demo looks up factual questions on Wikipedia, shows the source, and calculates arithmetic exactly instead of asking the model.
 
-- **Weights:** https://huggingface.co/ahmedkhubaib7/lafz-v2
+- **Chat with it online:** https://huggingface.co/spaces/ahmedkhubaib7/lafz
+- **Weights:** https://huggingface.co/ahmedkhubaib7/lafz-v2 (branches `reading` and `fp32` hold the checkpoint after the reading stage and the full-precision weights)
 - **Code for v2:** [`v2/`](v2/README.md), plus `data/wikifacts.py` and `demo/`
 - **Results:** `results/v2/` (v2), and `results/` with the [report](report/report.pdf) (v1)
 
@@ -64,6 +65,7 @@ The full replies to all 20 prompts are in `results/v2/eval_v1.json` and `results
 | **Training time** | about 5 hours | 5.6 h of reading, 2.5 h of instruction tuning | |
 | **Software** | transformers 4.49.0 | transformers 5.15.1, torch 2.11, triton-windows 3.7.1, flash-linear-attention 0.6.2 | Qwen3.5 needs transformers 5 |
 | **Weights** | Kaggle | Hugging Face, public | |
+| **Online demo** | a server of our own | a free static Hugging Face Space for the page, and a GPU on Modal that sleeps when nobody is chatting | no PC or server of ours has to stay on |
 
 ### What changed in the demo
 
@@ -78,6 +80,7 @@ The demo code (`demo/`) works with both versions:
   - `LAFZ_BASE` names the base model in the answer about Lafz.
   - `THREADS` sets the CPU thread count.
   - An optional llama.cpp backend can be used on CPU servers.
+- **A separate server:** the page can call a chat server on another address (the `lafz-api` meta tag), so it can be hosted on its own; `LAFZ_CORS` lists the pages allowed to call the server. While a sleeping server wakes up, the page says so.
 - **Tests:** offline tests in `demo/test_ground.py`.
 
 ## Chat with v2 on your own machine
@@ -92,6 +95,33 @@ Open http://127.0.0.1:7860.
 - **Offline use:** after the first run, `HF_HUB_OFFLINE=1` keeps it offline. Untick **Look up facts** so it does not contact Wikipedia either.
 - **On Windows PowerShell,** set the variables first: `$env:LAFZ_MODELS='...'; $env:LAFZ_BASE="Qwen3.5-0.8B"`.
 
+## The online demo
+
+https://huggingface.co/spaces/ahmedkhubaib7/lafz runs on two free services:
+
+| Part | Where | Cost |
+|---|---|---|
+| The page (`demo/index.html`, built by `deploy/build_space.py`) | a static Hugging Face Space | free |
+| The model and the Wikipedia lookup (`demo/app.py`, served by `deploy/modal_app.py`) | Modal, on an L4 GPU (or an A10G or T4 when no L4 is free) | Modal's monthly free credits |
+
+- **When nobody is chatting,** the GPU shuts down after 5 minutes. The first message after that wakes it in about 15 to 20 seconds; replies then take 1 to 3 seconds.
+- **At most one GPU** runs at a time, so it cannot use more than one GPU's worth of credits.
+- **The weights** are copied from the Hugging Face repo into the server's image when it is built, so the server does not download them on every start.
+
+To put it online, from the repository folder:
+
+```
+pip install modal
+modal token new                      # once, to log in
+modal deploy deploy/modal_app.py     # prints the server's URL
+python deploy/build_space.py --api <that URL>
+hf upload <user>/<space> ../lafz-data/release/space-static . --repo-type space
+```
+
+To take it offline: `modal app stop lafz-v2`. The page then says that Lafz could not answer.
+
+Hugging Face's own GPU Spaces (ZeroGPU) and Gradio Spaces now need a PRO account, which is why the model runs on Modal.
+
 ## Rebuild v2
 
 The commands, with the instruction mix and data licences, are in [`v2/README.md`](v2/README.md) and [`v2/SOURCES.md`](v2/SOURCES.md):
@@ -103,6 +133,11 @@ The commands, with the instruction mix and data licences, are in [`v2/README.md`
 5. `v2/evaluate.py` scores the checkpoints.
 
 The seed is 417 everywhere.
+
+**On Qwen2.5-0.5B instead (the same base model as v1):** set `LAFZ_BASE_MODEL=Qwen/Qwen2.5-0.5B` before `v2/fetch.py`, and run `v2/build_cpt.py --ur-tokens 45e6 --keep-heldout`.
+- **Why 45M Urdu tokens:** Qwen2.5's tokenizer needs about 50% more tokens per Urdu word, so this budget gives the model the same amount of Urdu text as v2 read.
+- **Why `--keep-heldout`:** it keeps the same 626 held-out documents, and leaves them out of training, so the results stay comparable with v1 and v2.
+- `v2/train.py` and `v2/evaluate.py` work with either base model.
 
 ## Known limits
 
@@ -123,7 +158,9 @@ The seed is 417 everywhere.
 | `v2/evaluate.py` | Bits per character, UrduMMLU, Belebele, held-out facts and fixed prompts |
 | `data/wikifacts.py` | Verified Urdu and English fact questions from Wikidata |
 | `demo/` | The chat demo (`app.py`, `ground.py`, `index.html`) and its tests |
-| `space/` | Page and requirements for a Hugging Face Space (Gradio Spaces now need a PRO account) |
+| `deploy/modal_app.py` | The online demo's server: `demo/app.py` on a Modal GPU that sleeps when idle |
+| `deploy/build_space.py` | Builds the static Hugging Face Space that hosts the chat page |
+| `space/` | A Gradio Space setup for the whole demo (Gradio Spaces now need a PRO account) |
 | `results/v2/` | Evaluation of v1, the base, the base after reading, and v2 |
 | `data/prep_cpt.py` | v1: cleans the Assignment 1 corpus, adds the English replay buffer and packs 1,025-token blocks |
 | `data/gen_sft.py`, `data/build_sft.py` | v1: write instruction rows with teacher models, then remove duplicates and anything close to a test prompt |

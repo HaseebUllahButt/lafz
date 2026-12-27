@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Lafz · Urdu and English assistant</title>
+<meta name="lafz-api" content=""><!-- where the chat server is; empty = this same server -->
 <meta name="description" content="Lafz is a small Urdu and English assistant made for CS-417 at NUST.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Lafz%22%3E%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%2323303f%22/%3E%20%20%3Cpath%20d%3D%22M34%2016%2048%2031%2030%2048%2016%2033z%22%20fill%3D%22%23dfe5e3%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,6 +89,7 @@ h1 { margin: 10px 0 0; font-size: clamp(26px, 4.4vw, 38px); font-weight: 600; le
 .src { margin: 6px 0 0 14px; font-size: 13px; color: var(--text-2); unicode-bidi: plaintext; animation: pop .35s var(--ease) both; }
 .src a { color: var(--lapis); border-bottom: 1px solid color-mix(in srgb, var(--lapis) 35%, transparent); }
 .src a:hover { border-bottom-color: var(--lapis); }
+.wake { margin-left: 10px; font-size: 13px; color: var(--text-2); }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 6px; }
 .menu label { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 15px; }
 .menu label:hover { background: color-mix(in srgb, var(--lapis) 9%, transparent); }
@@ -153,7 +155,7 @@ body:not(.chatting) .chip:hover { color: #fff; background: rgba(255, 255, 255, .
   <a href="report.pdf" target="_blank" rel="noopener">Report</a>
   <a href="https://docs.google.com/spreadsheets/d/1qagSnall2eJjlugQXoZPsA36MEnRl4mujmEKhIBg0Io" target="_blank" rel="noopener">Results</a>
   <a href="https://github.com/HaseebUllahButt/lafz" target="_blank" rel="noopener">Code</a>
-  <a href="https://www.kaggle.com/models/justletmehaveaname/lafz-qwen2-5-0-5b" target="_blank" rel="noopener">Model</a>
+  <a href="https://huggingface.co/ahmedkhubaib7/lafz-v2" target="_blank" rel="noopener">Model</a>
 </div></nav>
 
 <div class="app">
@@ -184,6 +186,7 @@ body:not(.chatting) .chip:hover { color: #fff; background: rgba(255, 255, 255, .
 let MODELS = [["Lafz", "Read Urdu first, then learned to chat"], ["Instructions only", "Learned to chat without the Urdu reading"], ["Qwen Instruct", "The original model, for comparison"]];
 const EXAMPLES = ["Translate into English: مجھے چائے بہت پسند ہے۔", "کے ٹو کی بلندی کتنی ہے؟", "Give three tips for studying for an exam.", "Who wrote the national anthem of Pakistan?"];
 const $ = s => document.querySelector(s);
+const API = $('meta[name="lafz-api"]')?.content || "";  // e.g. a Modal URL when this page is hosted on its own
 const body = document.body, log = $("#log"), input = $("#input"), send = $("#send"), menu = $("#menu"), pick = $("#pick");
 const dirOf = t => /^[^A-Za-z\u0600-\u06FF]*[\u0600-\u06FF]/.test(t) ? "rtl" : "ltr";
 let model = MODELS[0][0], busy = false, ctrl = null, wiki = localStorage.getItem("lafz-wiki") !== "off";
@@ -202,7 +205,7 @@ function drawMenu() {
   $("#pickLabel").textContent = model;
 }
 drawMenu();
-fetch("api/models").then(r => r.ok ? r.json() : null).then(m => {  // the models this server offers
+fetch(API + "api/models").then(r => r.ok ? r.json() : null).then(m => {  // the models this server offers
   if (!Array.isArray(m) || !m.length) return;
   MODELS = m;
   if (!MODELS.some(([n]) => n === model)) model = MODELS[0][0];
@@ -250,8 +253,10 @@ async function ask(text) {
   const b = bubble("bot", ""); b.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
   busy = true; send.disabled = false; send.innerHTML = STOP; send.setAttribute("aria-label", "Stop");
   ctrl = new AbortController(); let out = "", meta = {};
+  // a server that sleeps when nobody uses it (Modal) needs up to a minute to wake: say so
+  const slow = setTimeout(() => { if (!out) b.insertAdjacentHTML("beforeend", '<span class="wake">Starting Lafz up. The first reply can take up to a minute.</span>'); }, 5000);
   try {
-    const r = await fetch("api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: text, model, wiki }), signal: ctrl.signal });
+    const r = await fetch(API + "api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: text, model, wiki }), signal: ctrl.signal });
     if (!r.ok) throw new Error(r.status === 429 ? "Two people are using Lafz right now. Send your message again in a moment." : "Lafz could not answer. Send your message again.");
     meta = readMeta(r.headers.get("x-lafz-meta"));
     const reader = r.body.getReader(), dec = new TextDecoder();
@@ -261,6 +266,7 @@ async function ask(text) {
       b.textContent = out; b.dir = dirOf(out); log.scrollTop = log.scrollHeight;
     }
   } catch (e) { if (e.name !== "AbortError") { b.classList.add("err"); b.textContent = e.message; } }
+  clearTimeout(slow);
   if (!out.trim() && !b.classList.contains("err")) b.parentElement.remove();
   else if (out.trim()) note(b, meta);
   busy = false; send.innerHTML = UP; send.setAttribute("aria-label", "Send"); grow(); input.focus();

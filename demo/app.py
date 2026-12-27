@@ -195,7 +195,12 @@ with gr.Blocks(title="Lafz (Gradio view)") as demo:
                      chatbot=gr.Chatbot(type="messages", height=460))
 
 app = FastAPI()
-PAGE = (Path(__file__).parent / "index.html").read_text(encoding="utf-8")
+if os.environ.get("LAFZ_CORS"):  # pages on other sites allowed to call /api, e.g. a static Hugging Face Space
+    from fastapi.middleware.cors import CORSMiddleware
+
+    app.add_middleware(CORSMiddleware, allow_origins=os.environ["LAFZ_CORS"].split(","), allow_methods=["GET", "POST"],
+                       allow_headers=["content-type"], expose_headers=["X-Lafz-Meta"])
+PAGE =(Path(__file__).parent / "index.html").read_text(encoding="utf-8")
 
 
 @app.get("/", response_class=HTMLResponse)
