@@ -30,15 +30,17 @@ from transformers import (AutoModelForCausalLM, AutoTokenizer, StoppingCriteria,
 
 import ground
 
-# LAFZ_MODELS lists the models to offer as JSON [[name, repo or path, description], ...]; the first is the default.
+# LAFZ_MODELS lists the models to offer as JSON [[name, repo or path, description, base], ...]; the first is
+# the default. base, optional, is the model it was trained from, named in the answer about Lafz.
 # Without it, the three models of the course demo are offered.
 _models = json.loads(os.environ.get("LAFZ_MODELS", "null")) or [
     ["Lafz", os.environ.get("TWO_STAGE_REPO", "two-stage"), "Read Urdu first, then learned to chat"],
     ["Instructions only", os.environ.get("DIRECT_REPO", "direct"), "Learned to chat without the Urdu reading"],
     ["Qwen Instruct", os.environ.get("INSTRUCT_REPO", "Qwen/Qwen2.5-0.5B-Instruct"), "The original model, for comparison"],
 ]
-MODELS = {name: repo for name, repo, _ in _models}
-ABOUT_MODELS = [[name, desc] for name, _, desc in _models]
+MODELS = {m[0]: m[1] for m in _models}
+BASES = {m[0]: (m[3] if len(m) > 3 else None) for m in _models}
+ABOUT_MODELS = [[m[0], m[2]] for m in _models]
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 torch.set_num_threads(int(os.environ.get("THREADS", 0)) or max(1, os.cpu_count() or 1))  # set THREADS in containers
 # Optional llama.cpp backends for CPU servers, e.g. LLAMA_LAFZ=http://127.0.0.1:8080 runs "Lafz"
@@ -143,7 +145,7 @@ def generate(name, prompt, max_new=256, penalty=1.1, cancel=None):
 
 def respond(message, name, use_wiki=True, cancel=None):
     """Return (meta, iterator of text pieces) for one message."""
-    r = ground.route(message, use_wiki=use_wiki)
+    r = ground.route(message, use_wiki=use_wiki, base=BASES.get(name))
     meta = dict(kind=r["kind"], sources=r.get("sources", []))
     if "reply" in r:
         return meta, iter([r["reply"]])
@@ -210,7 +212,7 @@ def home():
 
 REPORT = Path(__file__).parent / "report.pdf"
 if not REPORT.exists():  # running from the repository
-    REPORT = Path(__file__).parent.parent / "report" / "report.pdf"
+    REPORT = Path(__file__).parent.parent / "report" / "lafz.pdf"
 
 
 @app.get("/report.pdf")

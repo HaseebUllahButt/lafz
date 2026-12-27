@@ -1,29 +1,38 @@
-"""Lafz v2 on Modal: the demo server (demo/app.py) on a GPU that sleeps when nobody is chatting.
+"""Lafz on Modal: the demo server (demo/app.py) with v1 and v2 on a GPU that sleeps when nobody is chatting.
 
     modal deploy deploy/modal_app.py      put it online (prints the URL)
     modal app stop lafz-v2                take it offline; it then costs nothing
 
-The weights are copied from the Hugging Face repo into the image once, at build time, so a
+The weights are copied from the Hugging Face repos into the image once, at build time, so a
 sleeping server wakes in well under a minute. At most one GPU runs at a time, and it shuts
 down after IDLE seconds without a request, so credits are only used while people chat.
 """
+import json
 import os
 from pathlib import Path
 
 import modal
 
-REPO = os.environ.get("LAFZ_REPO", "ahmedkhubaib7/lafz-v2")
+# [name, Hugging Face repo, description, base model]; the first is the page's default.
+MODELS = [
+    ["Lafz v2", os.environ.get("LAFZ_V2_REPO", "ahmedkhubaib7/lafz-v2"),
+     "Qwen3.5-0.8B, open data and verified facts", "Qwen3.5-0.8B"],
+    ["Lafz v1", os.environ.get("LAFZ_V1_REPO", "ahmedkhubaib7/lafz-v1"),
+     "Qwen2.5-0.5B, the course submission", "Qwen2.5-0.5B"],
+]
 GPU = os.environ.get("LAFZ_GPU", "L4,A10G,T4").split(",")  # the first one free; all run Lafz in fp16
 IDLE = int(os.environ.get("LAFZ_IDLE", "300"))
 # pages allowed to call the API from a browser (the static Space, and a local test page)
 CORS = os.environ.get("LAFZ_CORS", "https://ahmedkhubaib7-lafz.static.hf.space,http://127.0.0.1:8000")
-DEMO = Path(__file__).resolve().parent.parent / "demo"
+ROOT = Path(__file__).resolve().parent.parent
+DEMO = ROOT / "demo"
 
 
 def bake():
     from huggingface_hub import snapshot_download
 
-    snapshot_download(REPO, allow_patterns=["*.json", "*.jinja", "*.safetensors", "*.txt"])
+    for _, repo, _, _ in MODELS:
+        snapshot_download(repo, allow_patterns=["*.json", "*.jinja", "*.safetensors", "*.txt"])
 
 
 image = (
@@ -34,11 +43,11 @@ image = (
     .env({"HF_HOME": "/models", "GRADIO_ANALYTICS_ENABLED": "False", "TOKENIZERS_PARALLELISM": "false"})
     .run_function(bake)
     .env({"HF_HUB_OFFLINE": "1",
-          "LAFZ_MODELS": f'[["Lafz v2", "{REPO}", "Qwen3.5-0.8B after Urdu reading and instruction tuning"]]',
-          "LAFZ_BASE": "Qwen3.5-0.8B", "LAFZ_CORS": CORS, "SLOTS": "4"})
+          "LAFZ_MODELS": json.dumps(MODELS), "LAFZ_CORS": CORS, "SLOTS": "4"})
     .add_local_file(DEMO / "app.py", "/app/app.py")
     .add_local_file(DEMO / "ground.py", "/app/ground.py")
     .add_local_file(DEMO / "index.html", "/app/index.html")
+    .add_local_file(ROOT / "report" / "lafz.pdf", "/app/report.pdf")
 )
 
 app = modal.App("lafz-v2")
@@ -54,5 +63,6 @@ def web():
     os.chdir("/app")
     import app as lafz
 
-    lafz.get(list(lafz.MODELS)[0])  # load the weights onto the GPU before the first reply
+    for name in lafz.MODELS:  # load both models onto the GPU before the first reply (about 3 GB in fp16)
+        lafz.get(name)
     return lafz.app

@@ -39,13 +39,22 @@ TASK = re.compile(r"translat|ترجم|summar|خلاص|\bwrite\b|لکھیں|لک�
 
 ABOUT = re.compile(r"who (are|made|built|created|trained) you|what are you|your name|introduce yourself|"
                    r"آپ کون|تم کون|آپ کا نام|تمہارا نام|آپ کو کس نے|تمہیں کس نے|اپنا تعارف", re.I)
-BASE = os.environ.get("LAFZ_BASE", "Qwen2.5-0.5B")  # the model Lafz was trained from
-ABOUT_EN = ("I am Lafz, a small Urdu and English assistant. I was built for the CS-417 (Large Language Models) "
-            f"course at NUST by continuing the training of {BASE} on Urdu text and then teaching it to "
+BASE = os.environ.get("LAFZ_BASE", "Qwen2.5-0.5B")  # the model Lafz was trained from, unless a model names its own
+
+
+def about(ur, base=None):
+    """The fixed answer to 'who are you?', naming the base model of the version that answers."""
+    base = base or BASE
+    if ur:
+        return ("میں لفظ ہوں، اردو اور انگریزی کا ایک چھوٹا معاون۔ مجھے نسٹ کے CS-417 کورس کے لیے بنایا گیا: "
+                f"پہلے {base} کو اردو متن پڑھایا گیا، پھر ہدایات پر عمل کرنا سکھایا گیا۔ "
+                "میں چھوٹا ماڈل ہوں، اس لیے اہم باتوں کی تصدیق ضرور کریں۔")
+    return ("I am Lafz, a small Urdu and English assistant. I was built for the CS-417 (Large Language Models) "
+            f"course at NUST by continuing the training of {base} on Urdu text and then teaching it to "
             "follow instructions. I am small, so please check important facts.")
-ABOUT_UR = ("میں لفظ ہوں، اردو اور انگریزی کا ایک چھوٹا معاون۔ مجھے نسٹ کے CS-417 کورس کے لیے بنایا گیا: "
-            f"پہلے {BASE} کو اردو متن پڑھایا گیا، پھر ہدایات پر عمل کرنا سکھایا گیا۔ "
-            "میں چھوٹا ماڈل ہوں، اس لیے اہم باتوں کی تصدیق ضرور کریں۔")
+
+
+ABOUT_EN, ABOUT_UR = about(False), about(True)
 
 URDU_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
@@ -282,13 +291,15 @@ def lookup(question, lang):
 
 # ---------- routing ----------
 
-def route(message, use_wiki=True):
-    """Return a dict: kind, and either reply (fixed answer) or prompt (text for the model)."""
+def route(message, use_wiki=True, base=None):
+    """Return a dict: kind, and either reply (fixed answer) or prompt (text for the model).
+
+    base names the answering model's base in the answer about Lafz (default: LAFZ_BASE)."""
     msg = message.strip()
     ur = is_urdu(msg)
     task = TASK.search(msg)
     if ABOUT.search(msg) and not task:
-        return dict(kind="about", reply=ABOUT_UR if ur else ABOUT_EN)
+        return dict(kind="about", reply=about(ur, base))
     calc = arithmetic(msg)
     if calc:
         expr, value = calc
