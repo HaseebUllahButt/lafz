@@ -61,7 +61,7 @@ The brief asks us to adapt Qwen2.5-0.5B in two stages: CPT to strengthen its Urd
 \end{enumerate}
 \smallskip\noindent{\small
 \begin{tabular}{@{}l@{\enspace}l@{}}
-\textbf{Demo} & \href{https://huggingface.co/spaces/ahmedkhubaib7/lafz}{huggingface.co/spaces/ahmedkhubaib7/lafz}\\
+\textbf{Demo} & \href{https://huggingface.co/spaces/Haseeb9009/lafz}{huggingface.co/spaces/Haseeb9009/lafz}\\
 \textbf{Weights} & \href{https://huggingface.co/ahmedkhubaib7/lafz-v1}{huggingface.co/ahmedkhubaib7/lafz-v1} (v1)\\
  & \href{https://huggingface.co/ahmedkhubaib7/lafz-v2}{huggingface.co/ahmedkhubaib7/lafz-v2} (v2)\\
 \textbf{Code} & \href{https://github.com/HaseebUllahButt/lafz}{github.com/HaseebUllahButt/lafz}
@@ -242,7 +242,7 @@ Fixed / broken by it & \LKfixed\,/\,\LKbroken & & \\
 
 \para{Effect.} On the held-out facts the lookup raises accuracy from \LKoff\% to \LKon\% (Table~\ref{tab:rag}). \LKsentence\ Figure~\ref{fig:lookup} shows the effect for each relation.
 
-\para{Deployment.} The chat page is a free static Hugging Face Space whose menu offers both v1 and v2, each with the same retrieval; the models and the retrieval run on a Modal GPU that scales to zero after five minutes idle, so a first message waits 15--20\,s and later replies take 1--3\,s. The same server also exposes a Gradio interface.
+\para{Deployment.} The chat page, the retrieval and the models run in one free Hugging Face Space. Its menu offers v1, v2 and, for comparison, Qwen2.5-0.5B-Instruct, each with the same retrieval. Hugging Face lends the Space a GPU (ZeroGPU) only while a reply is written, so most replies take 1--9\,s; a visitor who has used up the daily GPU share is answered on the CPU in about 10--25\,s. The Space also has a standard Gradio chat at \texttt{/gradio}.
 
 \section{Failure cases}\label{sec:fail}
 \para{Fluent but wrong facts.} This is the main weakness of both versions. From memory, v1 named Lahore as Pakistan's capital and v2 still dates Jinnah's birth to 1930 and credits the anthem to Iqbal. Facts that v1 handles in English are often lost in Urdu (Urdu QA at most 6 of 20 against 14 of 20 in English), suggesting that a small model learns the surface of a language faster than it links that language to what it knows. Retrieval fixes many of these errors but inherits Wikipedia's coverage: in English, v2 names the anthem's composer, Chagla, although the passage also names its lyricist.
@@ -296,7 +296,7 @@ We adapted Qwen2.5-0.5B into \lafz, an assistant that answers in the language of
 \renewcommand{\thefigure}{S\arabic{figure}}
 \begin{center}
 {\Large\bfseries Supplementary material}\\[2pt]
-\small A side-by-side comparison of \lafz~v1 and v2, with the details that the six-page report leaves out.
+\small A side-by-side comparison of \lafz~v1 and v2, with the details that the main report leaves out.
 \end{center}
 
 \section{How the report answers the brief}
@@ -312,7 +312,7 @@ CPT on the Assignment 1 corpus, cleaned and deduplicated & yes (Section~2.1) & o
 20--30\% English replay buffer & 25\% & 25\% \\
 Bilingual SFT with ChatML, replies in the prompt's language & yes & yes (with lapses, Section~9) \\
 LoRA or full fine-tuning; train and validation loss curves & full; Figure~1 & full; Figure~\ref{fig:v2train} \\
-Perplexity before and after CPT & Table~3 & BPC, Table~4 \\
+Perplexity before and after CPT & Section~5, Figure~1b, Table~3 & BPC, Table~4 \\
 LLM-as-a-judge, 50+ prompts (QA, summary, translation) & 60 prompts, 2 judges & not graded \\
 Baselines: Qwen2.5-0.5B and Qwen2.5-0.5B-Instruct & both & v1 and the Qwen3.5 base \\
 Research questions 1 and 2 & Section~6 & -- \\

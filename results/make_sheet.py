@@ -18,7 +18,7 @@ HEAD_FONT, HEAD_FILL = Font(name="Arial", bold=True, color="FFFFFFFF"), PatternF
 BODY, LINK = Font(name="Arial"), Font(name="Arial", color="FF0000FF", underline="single")
 WRAP = Alignment(wrap_text=True, vertical="top")
 
-SPACE = "https://huggingface.co/spaces/ahmedkhubaib7/lafz"
+SPACE = "https://huggingface.co/spaces/Haseeb9009/lafz"
 LINKS = [
     ("Live demo (choose v1 or v2)", SPACE),
     ("Report (PDF: 5 pages and a supplement comparing v1 and v2)", SPACE + "/blob/main/report.pdf"),

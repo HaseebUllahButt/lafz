@@ -7,14 +7,14 @@ A small Urdu and English assistant, built twice: on Qwen2.5-0.5B for the CS-417 
 </p>
 
 <p align="center">
-<a href="https://huggingface.co/spaces/ahmedkhubaib7/lafz"><b>Chat online</b></a> ·
+<a href="https://huggingface.co/spaces/Haseeb9009/lafz"><b>Chat online</b></a> ·
 <a href="https://huggingface.co/ahmedkhubaib7/lafz-v1">Weights v1</a> ·
 <a href="https://huggingface.co/ahmedkhubaib7/lafz-v2">Weights v2</a> ·
 <a href="report/lafz.pdf">Report (PDF)</a> ·
 <a href="results/lafz-results.xlsx">All results (xlsx)</a>
 </p>
 
-<p align="center"><a href="https://huggingface.co/spaces/ahmedkhubaib7/lafz"><img src="docs/demo.jpg" width="820" alt="The Lafz chat page, with a model menu set to Lafz v2"></a></p>
+<p align="center"><a href="https://huggingface.co/spaces/Haseeb9009/lafz"><img src="docs/demo.jpg" width="820" alt="The Lafz chat page, with a model menu set to Lafz v2"></a></p>
 
 **Authors:** Haseeb Ullah Butt (481182), Ahmad Hassan Tanveer (457627), Khubaib Ahmed (467487), Hamid Sarfaraz (453812). CS-417, NUST SEECS.
 
@@ -153,28 +153,22 @@ Open http://127.0.0.1:7860.
 
 ### The online demo
 
-https://huggingface.co/spaces/ahmedkhubaib7/lafz runs on two services:
+https://huggingface.co/spaces/Haseeb9009/lafz runs the page, the Wikipedia lookup and three models (v2, v1 and the official Qwen2.5-0.5B-Instruct, for comparison) in one free Hugging Face Space. Its server is `space/app.py`.
 
-| Part | Where | Cost |
-|---|---|---|
-| The page (`demo/index.html`, built by `deploy/build_space.py`) | a static Hugging Face Space | free |
-| Both models and the lookup (`demo/app.py`, served by `deploy/modal_app.py`) | Modal, on an L4 GPU (or an A10G or T4 when no L4 is free) | Modal credits, only while someone is chatting |
-
-- **When nobody is chatting,** the GPU shuts down after 5 minutes. The first message after that wakes it in about 15 to 20 seconds; replies then take 1 to 3 seconds.
-- **At most one GPU** runs at a time.
-- **The weights** are copied into the server's image when it is built, so they are not downloaded on every start.
+- **Two views:** the chat page at `/`, and a standard Gradio chat at `/gradio`.
+- **GPU:** ZeroGPU lends the Space a GPU only while a reply is written. The lookup, sums and fixed answers use no GPU time.
+- **Daily limit:** each visitor has a daily share of GPU replies, and it is larger when signed in to Hugging Face. After that, the Space answers on its CPU, which is slower.
+- **When nobody is chatting,** the Space goes to sleep. The next visit starts it again.
+- **Hosting:** a free account can host two ZeroGPU Spaces if its email is verified and it is more than 30 days old.
 
 To put it online, from the repository folder:
 
 ```
-pip install modal
-modal token new                      # once, to log in
-modal deploy deploy/modal_app.py     # prints the server's URL
-python deploy/build_space.py --api <that URL>
-hf upload <user>/<space> ../lafz-data/release/space-static . --repo-type space
+python deploy/build_space.py
+hf upload <user>/<space> ../lafz-data/release/space . --repo-type space
 ```
 
-To take it offline: `modal app stop lafz-v2`. The page then says that Lafz could not answer.
+Then choose **ZeroGPU** under Settings > Hardware of the Space. To show the page on another web host, build it with `--space https://NAME.hf.space`; the models still run in the Space.
 
 ## Rebuild
 
@@ -238,8 +232,8 @@ The seed is 417 everywhere.
 | `v2/evaluate.py`, `v2/eval_lookup.py` | v2: bits per character, UrduMMLU, Belebele, held-out facts, fixed prompts, and the lookup |
 | `data/wikifacts.py` | v2: verified Urdu and English fact questions from Wikidata |
 | `demo/` | The chat demo for both models (`app.py`, `ground.py`, `index.html`) and its tests |
-| `deploy/` | The online demo: the Modal server (`modal_app.py`) and the static Space (`build_space.py`) |
-| `space/` | A Gradio Space setup for the whole demo (Gradio Spaces now need a PRO account) |
+| `deploy/` | `build_space.py` collects the files of the online demo's Space; `modal_app.py` runs the demo on a Modal GPU instead |
+| `space/` | The online demo: its server (`app.py`), settings and requirements |
 | `results/` | v1: training logs, perplexity, judge scores, the ablation and merging; `results/v2/`: v2 evaluations and training curves; `lafz-results.xlsx`: everything in one workbook |
 | `report/` | The report (`lafz.tex`, `lafz.pdf`), its figures, and the original v1 report |
 | `docs/` | Images for this README |

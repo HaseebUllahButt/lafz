@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Lafz · Urdu and English assistant</title>
-<meta name="lafz-api" content=""><!-- where the chat server is; empty = this same server -->
+<meta name="lafz-api" content=""><!-- where the chat server is; empty = this same server; "gradio" = this same server, a Hugging Face Space; "gradio https://name.hf.space" = that Space -->
 <meta name="description" content="Lafz is a small Urdu and English assistant made for CS-417 at NUST.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Lafz%22%3E%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%2323303f%22/%3E%20%20%3Cpath%20d%3D%22M34%2016%2048%2031%2030%2048%2016%2033z%22%20fill%3D%22%23dfe5e3%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -186,7 +186,7 @@ body:not(.chatting) .chip:hover { color: #fff; background: rgba(255, 255, 255, .
 let MODELS = [["Lafz", "Read Urdu first, then learned to chat"], ["Instructions only", "Learned to chat without the Urdu reading"], ["Qwen Instruct", "The original model, for comparison"]];
 const EXAMPLES = ["Translate into English: مجھے چائے بہت پسند ہے۔", "کے ٹو کی بلندی کتنی ہے؟", "Give three tips for studying for an exam.", "Who wrote the national anthem of Pakistan?"];
 const $ = s => document.querySelector(s);
-const API = $('meta[name="lafz-api"]')?.content || "";  // e.g. a Modal URL when this page is hosted on its own
+const META = $('meta[name="lafz-api"]')?.content || "", GRADIO = META.startsWith("gradio"), SPACE = GRADIO ? META.slice(7) : "", API = GRADIO ? SPACE && SPACE + "/" : META;
 const body = document.body, log = $("#log"), input = $("#input"), send = $("#send"), menu = $("#menu"), pick = $("#pick");
 const dirOf = t => /^[^A-Za-z\u0600-\u06FF]*[\u0600-\u06FF]/.test(t) ? "rtl" : "ltr";
 let model = MODELS[0][0], busy = false, ctrl = null, wiki = localStorage.getItem("lafz-wiki") !== "off";
@@ -244,6 +244,31 @@ function note(b, meta) {
   else return;
   b.parentElement.append(line); log.scrollTop = log.scrollHeight;
 }
+// Each reply() yields [the whole text so far, its kind and sources].
+async function* httpReply(message, signal) {
+  const r = await fetch(API + "api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message, model, wiki }), signal });
+  if (!r.ok) throw new Error(r.status === 429 ? "Two people are using Lafz right now. Send your message again in a moment." : FAILED);
+  const meta = readMeta(r.headers.get("x-lafz-meta")), reader = r.body.getReader(), dec = new TextDecoder();
+  for (let out = ""; ;) {
+    const { done, value } = await reader.read(); if (done) return;
+    out += dec.decode(value, { stream: true }); yield [out, meta];
+  }
+}
+let server = null;  // Gradio's browser client: it passes on the visitor's share of Hugging Face GPU time
+const connect = () => server ??= import("https://cdn.jsdelivr.net/npm/@gradio/client@2.9.0/dist/index.min.js")
+  .then(m => m.Client.connect(SPACE || location.origin, { events: ["data", "status"] })).catch(e => { server = null; throw e; });
+if (GRADIO) connect().catch(() => {});
+async function* gradioReply(message, signal) {
+  const job = (await connect().catch(() => { throw new Error(FAILED); })).submit("/chat", { message, model, wiki });
+  signal.addEventListener("abort", () => job.cancel());
+  for await (const e of job) {
+    if (signal.aborted) return;
+    if (e.type === "data") yield [e.data[0].text, e.data[0]];
+    else if (e.type === "status" && e.stage === "error") throw new Error(/quota|GPU limit/i.test(e.message || "") ? "Today's free GPU time is used up. Sign in to Hugging Face for more, or try again later." : FAILED);
+    else if (e.type === "status" && e.stage === "complete") return;
+  }
+}
+const FAILED = "Lafz could not answer. Send your message again.";
 const STOP = '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.5"/></svg>', UP = send.innerHTML;
 
 async function ask(text) {
@@ -253,16 +278,11 @@ async function ask(text) {
   const b = bubble("bot", ""); b.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
   busy = true; send.disabled = false; send.innerHTML = STOP; send.setAttribute("aria-label", "Stop");
   ctrl = new AbortController(); let out = "", meta = {};
-  // a server that sleeps when nobody uses it (Modal) needs up to a minute to wake: say so
+  // the first reply after a quiet spell can wait for a GPU: say so
   const slow = setTimeout(() => { if (!out) b.insertAdjacentHTML("beforeend", '<span class="wake">Starting Lafz up. The first reply can take up to a minute.</span>'); }, 5000);
   try {
-    const r = await fetch(API + "api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: text, model, wiki }), signal: ctrl.signal });
-    if (!r.ok) throw new Error(r.status === 429 ? "Two people are using Lafz right now. Send your message again in a moment." : "Lafz could not answer. Send your message again.");
-    meta = readMeta(r.headers.get("x-lafz-meta"));
-    const reader = r.body.getReader(), dec = new TextDecoder();
-    for (;;) {
-      const { done, value } = await reader.read(); if (done) break;
-      out += dec.decode(value, { stream: true }); if (!out.trim()) continue;
+    for await ([out, meta] of (GRADIO ? gradioReply : httpReply)(text, ctrl.signal)) {
+      if (!out.trim()) continue;
       b.textContent = out; b.dir = dirOf(out); log.scrollTop = log.scrollHeight;
     }
   } catch (e) { if (e.name !== "AbortError") { b.classList.add("err"); b.textContent = e.message; } }
