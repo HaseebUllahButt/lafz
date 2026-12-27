@@ -173,9 +173,10 @@ with gr.Blocks(title="Lafz (Gradio)") as blocks:
     gr.Markdown("# Lafz\nA small Urdu and English assistant. CS-417, NUST. [Main page](/)")
     pick = gr.Radio(list(REPOS), value=MODELS[0][0], label="Model")
     look = gr.Checkbox(value=True, label="Look up facts on Wikipedia")
-    gr.ChatInterface(gradio_chat, additional_inputs=[pick, look], api_name=False)
+    gr.ChatInterface(gradio_chat, additional_inputs=[pick, look])
 app.add_middleware(ZeroGPUMiddleware, skip_zerogpu_startup=True)  # launch() reports the start to ZeroGPU; mounting would do it twice
 app = gr.mount_gradio_app(app, blocks, path="/gradio", ssr_mode=False)  # Gradio's Node server would take port 7860
 
 if __name__ == "__main__":
-    app.launch(show_error=True)
+    # launch() replaces the lifespan, and with it the start of the mounted chat's queue, unless it is passed on
+    app.launch(show_error=True, app_kwargs={"lifespan": app.router.lifespan_context})
