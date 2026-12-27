@@ -21,6 +21,7 @@ from transformers import (AutoConfig, AutoModelForCausalLM, AutoModelForImageTex
                           StoppingCriteriaList, TextIteratorStreamer)
 
 import ground
+from spaces.zero import ZeroGPUMiddleware
 
 HERE = Path(__file__).parent
 MODELS = json.loads(os.environ.get("LAFZ_MODELS", "null")) or [
@@ -173,7 +174,8 @@ with gr.Blocks(title="Lafz (Gradio)") as blocks:
     pick = gr.Radio(list(REPOS), value=MODELS[0][0], label="Model")
     look = gr.Checkbox(value=True, label="Look up facts on Wikipedia")
     gr.ChatInterface(gradio_chat, additional_inputs=[pick, look], api_name=False)
-app = gr.mount_gradio_app(app, blocks, path="/gradio")
+app.add_middleware(ZeroGPUMiddleware, skip_zerogpu_startup=True)  # launch() reports the start to ZeroGPU; mounting would do it twice
+app = gr.mount_gradio_app(app, blocks, path="/gradio", ssr_mode=False)  # Gradio's Node server would take port 7860
 
 if __name__ == "__main__":
     app.launch(show_error=True)
