@@ -1,0 +1,450 @@
+% Lafz: technical report for the CS-417 semester project.
+% Compile with XeLaTeX (Urdu needs fontspec and the Amiri font, both in TeX Live and on Overleaf):
+%   xelatex lafz && xelatex lafz
+% The figures are drawn by report/figures.py from the logs and results in results/.
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,margin=1.75cm,columnsep=0.6cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\newfontfamily\urdufont[Script=Arabic,Scale=1.05]{Amiri}
+\TeXXeTstate=1
+\newcommand{\ur}[1]{\mbox{\urdufont\beginR #1\endR}}   % a right-to-left Urdu run inside English text
+
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlist{nosep,leftmargin=1.2em}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\lafz}{\textsc{Lafz}}
+\input{lookup_numbers}   % retrieval results, written by figures.py
+\newcommand{\LKsentence}{The offline measurement of Table~\ref{tab:v2} (25.4\%) and the demo without the lookup (\LKoff\%) agree, so the gain is due to retrieval alone. It is largest in English (\LKoffEn\% to \LKonEn\%), where a passage is found for \LKusedEn\% of questions, against \LKusedUr\% in Urdu (\LKoffUr\% to \LKonUr\%), whose Wikipedia is smaller. On the 695 questions answered from a passage, accuracy is \LKonUsed\% against \LKoffUsed\% from memory; the lookup fixes \LKfixed\ answers and breaks \LKbroken. Dates gain most: birth years rise from 4.9\% to 70.6\% and death years from 8.3\% to 66.7\%. Birthplaces barely improve (7.6\% to 15.2\%): the article introductions we retrieve rarely name a birth town, and the model then often guesses a famous city, such as New York, instead of saying that the text is silent.}
+\newcommand{\LKrelcaption}{Retrieval helps most where the answer is a date in the opening sentences of an article (birth, death and founding years), and least for birthplaces, which introductions rarely state; for continents, which the model already knows, it breaks two answers.}
+
+\title{\vspace{-1.2cm}\bfseries \lafz: Adapting Compact Language Models to Urdu\\with Continual Pre-Training, Instruction Tuning and Retrieval}
+\author{Haseeb Ullah Butt (481182) \quad Ahmad Hassan Tanveer (457627)\\ Khubaib Ahmed (467487) \quad Hamid Sarfaraz (453812)\\[2pt]
+\small CS-417 Large Language Models, Semester Project, BSCS-13, NUST}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.9cm}
+
+\begin{abstract}
+\noindent
+Compact open models are cheap enough to run on a laptop, yet they remain weak in Urdu, a language spoken by more than two hundred million people. We adapt Qwen2.5-0.5B into \lafz, a bilingual Urdu--English assistant, through continual pre-training (CPT) on our Assignment~1 corpus with a 25\% English replay buffer, followed by supervised fine-tuning (SFT) in the ChatML format. CPT followed by SFT lowers held-out Urdu perplexity from 28.5 to 17.6, and both of our fine-tuned models score about 2.5 times higher than the official Qwen2.5-0.5B-Instruct under two independent LLM judges. Our controlled experiments show that English is lost only when the replay buffer is removed entirely, and that CPT before SFT improves language modelling far more than it improves judged answers. We then go beyond the brief. \lafz~v2 applies a cleaner, four-times-larger open recipe to the newer Qwen3.5-0.8B-Base and raises Urdu reading comprehension (Belebele) from 22.2\% to 49.9\%. Because a model of this size cannot hold reliable facts in its weights, the demo retrieves a short Wikipedia passage and presents it in the reading format taught during SFT, which raises accuracy on held-out facts from \LKoff\% to \LKon\%. All code, weights and a live demo are public.
+\end{abstract}
+
+\section{Introduction}
+Large language models handle English and a few other high-resource languages remarkably well, but their quality falls sharply in Urdu. Large proprietary systems close part of this gap at a cost that rules out local or offline use. Models under one billion parameters run on modest hardware, but out of the box Qwen2.5-0.5B~\cite{qwen25} answers Urdu prompts with broken text, English, or Persian (Section~\ref{sec:fail}).
+
+The brief asks us to adapt Qwen2.5-0.5B in two stages: CPT to strengthen its Urdu, with an English replay buffer against catastrophic forgetting~\cite{ibrahim2024}, and SFT to make it follow instructions in the language of the prompt. We call the result \lafz\ (\ur{لفظ}, ``word''). \lafz\ has four properties that together define this report:
+\begin{enumerate}[label=\arabic*)]
+\item \textbf{Faithful to the brief.} \lafz~v1 follows every requirement: the specified base model, our own corpus, a 25\% replay buffer, ChatML SFT, perplexity and LLM-as-a-judge evaluation against both Qwen baselines, and controlled answers to the two research questions (Sections~\ref{sec:data}--\ref{sec:rq}).
+\item \textbf{Measured, not asserted.} Every claim is tied to a held-out test, a blind sheet graded by two judges from different model families, or an ablation in which only one setting changes.
+\item \textbf{Extended beyond the brief.} \lafz~v2 asks how far the same idea goes with a stronger base and better data (Section~\ref{sec:v2}).
+\item \textbf{Grounded at answer time.} A lightweight retrieval layer supplies facts that a sub-billion model cannot store, and is measured on facts about subjects never seen in training (Section~\ref{sec:rag}).
+\end{enumerate}
+\smallskip\noindent{\small
+\begin{tabular}{@{}l@{\enspace}l@{}}
+\textbf{Demo} & \href{https://huggingface.co/spaces/ahmedkhubaib7/lafz}{huggingface.co/spaces/ahmedkhubaib7/lafz}\\
+\textbf{Weights} & \href{https://huggingface.co/ahmedkhubaib7/lafz-v1}{huggingface.co/ahmedkhubaib7/lafz-v1} (v1)\\
+ & \href{https://huggingface.co/ahmedkhubaib7/lafz-v2}{huggingface.co/ahmedkhubaib7/lafz-v2} (v2)\\
+\textbf{Code} & \href{https://github.com/HaseebUllahButt/lafz}{github.com/HaseebUllahButt/lafz}
+\end{tabular}}
+
+\section{Data}\label{sec:data}
+\subsection{CPT corpus}
+The Urdu text is the corpus we collected in Assignment~1. We apply Unicode NFC normalisation and HTML unescaping; remove tags, links, control and zero-width characters; drop exact duplicates by SHA-256 and any document that also appears in a held-out split; and keep only documents of at least 400 characters in which common Urdu function words make up at least 12\% of the words and Latin letters at most 10\% of the characters. The filter removes 67 documents. The English replay buffer is drawn from one shard of English Wikipedia (20231101), keeping articles longer than 600 characters. Documents are tokenised, joined with an end-of-text token and packed into 1,025-token blocks (Table~\ref{tab:cpt}).
+
+\begin{table}[t]
+\centering\small
+\caption{The v1 CPT mix. A separate held-out set (128 Urdu and 131 English test blocks of 64 tokens) is used only for perplexity.}
+\label{tab:cpt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Docs & Blocks & Tokens & Share \\
+\midrule
+Urdu (Assignment 1) & 4,096 & 7,332 & 7.51\,M & 75.0\% \\
+English (Wikipedia) & 2,343 & 2,442 & 2.50\,M & 25.0\% \\
+\midrule
+Total & & 9,774 & 10.0\,M & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{SFT dataset}
+The instruction set combines 18,000 rows from open data (16,634 from Traversaal Urdu Instruct and 1,366 Tatoeba sentence pairs) with 18,719 rows written by a larger teacher model over nine tasks: question answering, summarisation and free writing in both languages, Urdu reading comprehension, and translation in both directions. We removed 452 repeated questions, 145 repeated translations and 251 rows whose character 4-gram Jaccard similarity to any test prompt reached 0.35. The result is 36,719 training and 600 validation turns.
+
+\section{Method}\label{sec:method}
+We use full fine-tuning rather than LoRA~\cite{lora}: a 0.5B model fits on one 16\,GB T4 with fp16 autocast, fp32 master weights and gradient checkpointing, and full training lets CPT update the embeddings of Urdu tokens, which a low-rank adapter would leave frozen. Both stages use AdamW ($\beta=(0.9,0.95)$), gradient clipping at 1.0 and a cosine schedule with warm-up that decays to 10\% of the peak rate (Table~\ref{tab:hp}). SFT uses ChatML turns (\texttt{<|im\_start|>user} \dots\ \texttt{<|im\_end|>}, then the assistant turn), with the loss on answer tokens only. We omit the system turn, so the model sees the same short prompt in training and at test time. The seed is 417 throughout.
+
+\begin{table}[t]
+\centering\small
+\caption{Training settings. v2 (Section~\ref{sec:v2}) is listed alongside for comparison; tokens per step are approximate for SFT, where batches are packed by length.}
+\label{tab:hp}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & \multicolumn{2}{c}{v1 (Qwen2.5-0.5B)} & \multicolumn{2}{c}{v2 (Qwen3.5-0.8B)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & CPT & SFT & CPT & SFT \\
+\midrule
+Peak LR & 4e-5 & 2e-5 & 3e-5 & 2e-5 \\
+Tokens / step & 32.8\,k & $\sim$24.6\,k & 65.5\,k & $\le$32.8\,k \\
+Sequence & 1,024 & $\le$768 & 2,048 & $\le$2,048 \\
+Length & 305 steps & 3 epochs & 613 steps & 2 epochs \\
+Optimiser & \multicolumn{2}{l}{AdamW, fp16} & \multicolumn{2}{l}{8-bit AdamW, bf16} \\
+Kept & best val.\ PPL & best val.\ loss & last & last \\
+GPU, time & \multicolumn{2}{l}{T4, 2.3\,h in all} & \multicolumn{2}{l}{RTX 5060 Ti, 8.1\,h} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Evaluation setup}
+\para{Perplexity.} We report perplexity on the held-out Urdu and English test blocks for four models: the base, Qwen2.5-0.5B-Instruct, SFT of the base without CPT (``direct SFT''), and \lafz.
+
+\para{LLM-as-a-judge.} We wrote 60 prompts that appear nowhere in the training data: ten each for Urdu and English question answering, summarisation and translation. Every model answers greedily (repetition penalty 1.1, at most 160 new tokens). The replies go on one blind sheet: for each prompt they are shuffled and lettered, identical replies share a letter, and no model names appear. Two judges from different families, Claude (Anthropic) and GPT (OpenAI), each grade the sheet independently against a written rubric and a reference answer: 2 for a complete answer in the right language, 1 for a partly useful one, and 0 for a wrong answer, the wrong language, an echo of the prompt or nonsense~\cite{judge}. Scores are out of 120.
+
+\section{Results of \lafz~v1}\label{sec:results}
+\para{Training.} CPT lowered the training loss from 2.68 to about 2.0 and Urdu validation perplexity from 30.5 to 20.5, while English stayed flat (25.2 to 24.5): the replay buffer did its job (Figure~\ref{fig:v1}). From CPT, SFT starts at a validation loss of 2.37 rather than 2.82 and ends lower (1.036 at epoch 2 against 1.112 at epoch 3); because it overfits slightly after epoch 2, we keep that checkpoint.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/v1_training.pdf}
+\caption{Training of \lafz~v1. (a) CPT loss per step (grey) and its 10-step mean. (b) Validation perplexity during CPT: Urdu falls by a third while English holds steady, showing that the 25\% replay buffer prevents forgetting. (c) SFT validation loss: starting from the CPT checkpoint gives a lower loss from the first step to the last.}
+\label{fig:v1}
+\end{figure*}
+
+\para{Perplexity.} CPT followed by SFT cuts Urdu perplexity by 38\% against the base and by 22\% against direct SFT (Table~\ref{tab:ppl}). All instruction-tuned models, the official one included, score worse than the base on plain English text, because raw-text perplexity also measures how far a model has moved towards short chat answers. Even so, \lafz\ loses less English than direct SFT (34.8 against 37.5).
+
+\begin{table}[t]
+\centering\small
+\caption{Perplexity on held-out test blocks (lower is better) and LLM-judge scores out of 120 (Claude / GPT), overall and per language (out of 60).}
+\label{tab:ppl}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Perplexity} & \multicolumn{3}{c}{Judge score} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+Model & Urdu & Eng. & All & Urdu & Eng. \\
+\midrule
+Qwen2.5-0.5B (base) & 28.52 & \textbf{27.62} & 10 / 14 & 1 / 2 & 9 / 12 \\
+Qwen2.5-0.5B-Instruct & 35.19 & 30.70 & 25 / 26 & 4 / 5 & 21 / 21 \\
+Direct SFT & 22.59 & 37.50 & \textbf{65 / 64} & \textbf{23 / 24} & 42 / 40 \\
+\lafz~v1 (CPT$\to$SFT) & \textbf{17.57} & 34.76 & \textbf{65 / 64} & 21 / 21 & \textbf{44 / 43} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\para{Judged answers.} Both fine-tuned models score about 2.5 times higher than the official instruct model and more than four times higher than the base (Table~\ref{tab:ppl}). The judges gave the same grade to 201 of 223 graded replies (90\%) and never differed by more than one point. The official instruct model usually answers Urdu prompts in Persian or mixed text and never produced a usable Urdu translation or summary; both of our models answer in the language of the prompt. Per-task scores are in Supplementary Table~\ref{tab:task}.
+
+\section{Research questions}\label{sec:rq}
+\subsection{Does more Urdu cost English?}
+\para{Setup.} We trained four further CPT models from the same base, with the same code, learning rate, seed and budget (2,400 blocks, 2.46\,M tokens), changing only the Urdu share: 100\%, 75\%, 50\% or 25\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ablation.pdf}
+\caption{Research question 1. Test perplexity after CPT with the same token budget and a varying Urdu share; dotted lines mark the untouched base. Urdu improves steadily with its share, but English degrades only when the replay buffer is removed entirely.}
+\label{fig:abl}
+\end{figure}
+
+\para{Answer.} Yes, but the trade-off is not smooth (Figure~\ref{fig:abl}). Urdu perplexity falls steadily with the Urdu share, from 23.23 at 25\% to 21.27 at 100\%. English, however, barely moves between 25\% and 75\% Urdu (26.4 to 26.7), and even stays better than the base (27.6), probably because Wikipedia is clean text. Only the all-Urdu run forgets, rising to 29.75. Almost the whole cost to English therefore comes from removing the replay buffer, not from shrinking it. Our 75\% mix keeps 96\% of the Urdu gain of the all-Urdu run (6.9 of 7.3 points) while keeping English better than the base, which supports the 20--30\% buffer of the brief.
+
+\subsection{Does CPT before SFT help?}
+\para{Setup.} Direct SFT and \lafz\ share the SFT data, learning rate, epochs and seed; only the starting point differs.
+
+\para{Answer.} It depends on what is measured. For language modelling the answer is clearly yes: CPT then SFT has much lower Urdu perplexity (17.6 against 22.6) and keeps more English (34.8 against 37.5). For judged instruction following we find no difference: both judges give the two models the same total, \lafz\ is slightly better in English and slightly worse in Urdu, and of the 20 prompts on which the judges' mean marks differ, \lafz\ wins 9 and direct SFT 11 (sign test $p=0.82$). Ten million tokens of CPT clearly improve how well the model knows Urdu text, but 60 prompts cannot resolve a small gain in answer quality, and 36,719 SFT turns may already teach most of what these short tasks need. The largest effect in our study is SFT itself.
+
+\section{Beyond the brief: \lafz~v2}\label{sec:v2}
+Version 1 leaves two questions open: how much of its weakness comes from the base model, and how much from the data. \lafz~v2 changes both.
+
+\para{Base model.} Qwen3.5-0.8B-Base~\cite{qwen35} mixes Gated DeltaNet linear attention~\cite{gdn} with full attention over 24 layers and has a 248k-token vocabulary. Its tokenizer needs 1.98 tokens per Urdu word against 3.04 for Qwen2.5 (measured on 100 Urdu Wikipedia articles), so each token carries about 50\% more Urdu. Of its 853\,M parameters, 752\,M form the language model; the 101\,M of its vision tower are frozen and unused.
+
+\para{Data, all open.} CPT reads 30.2\,M Urdu tokens (Wikipedia 13.6\,M, FineWeb-2~\cite{fineweb2} web text 14.1\,M, Wikisource literature 2.4\,M) and keeps the same 25\% English replay (10.0\,M tokens), four times v1's Urdu across three genres. On top of v1's cleaning, we map Arabic \emph{yeh} and \emph{kaf} to their Urdu forms, remove 52,329 boilerplate lines repeated on eight or more pages, drop 2,176 web pages that copy Wikipedia, and drop 466 pages that share their first 1,000 characters. SFT uses 61,001 rows with no teacher-written text (Supplementary Table~\ref{tab:mix}): balanced Traversaal tasks, UQA~\cite{uqa} reading comprehension, XL-Sum~\cite{xlsum} summaries, human-written Aya~\cite{aya} rows, SmolTalk~\cite{smoltalk} for English, real verses from Wikisource, 242 identity rows, and 13,446 facts from Wikidata~\cite{wikidata}, each verified against its Wikipedia passage. Ten per cent of the Wikidata subjects are held out of SFT entirely and form an 847-question fact test.
+
+\para{Training.} To fit a 248k vocabulary and 2,048-token blocks in 16\,GB, we combine bf16 autocast, 8-bit AdamW~\cite{adam8}, gradient checkpointing and a chunked cross-entropy that never materialises the full logits (Table~\ref{tab:hp}, Supplementary Figure~\ref{fig:v2train}).
+
+\para{Evaluation.} Because the two models use different tokenizers, perplexities are not comparable, so we report bits per character on 600 held-out documents, UrduMMLU~\cite{urdummlu} (2,000 questions, chance 25\%), Belebele~\cite{belebele} in Urdu and Roman Urdu (900 each), and the held-out facts.
+
+\begin{table}[t]
+\centering\small
+\caption{v1 against v2 and its stages. Bits per character (BPC, lower is better) is comparable across tokenizers; the multiple-choice tests are scored by the likelihood of the answer letter.}
+\label{tab:v2}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & v1 & Qwen3.5 & v2 after & \textbf{v2} \\
+ & 0.5B & base & CPT & \\
+\midrule
+Urdu BPC & 2.027 & 1.617 & \textbf{1.270} & 1.364 \\
+English BPC & 0.945 & 0.849 & \textbf{0.836} & 0.906 \\
+UrduMMLU & 23.7 & 24.5 & 23.7 & \textbf{35.6} \\
+Belebele, Urdu & 22.2 & 25.1 & 23.6 & \textbf{49.9} \\
+Belebele, Roman & 28.4 & 24.6 & 22.9 & \textbf{30.0} \\
+Held-out facts & 12.4 & 10.9 & 19.8 & \textbf{25.4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\para{Results.} v2 outperforms v1 on every test (Table~\ref{tab:v2}): Urdu BPC falls by a third, Belebele more than doubles, UrduMMLU moves from chance to 35.6\%, and accuracy on unseen facts doubles. Three further observations stand out. First, the untouched Qwen3.5 base already models Urdu better than our adapted v1 (1.617 against 2.027 BPC), so the choice of base model outweighs ten million tokens of adaptation. Second, CPT again does what it should: it cuts Urdu BPC by 21\% without hurting English, and on its own nearly doubles fact accuracy (10.9\% to 19.8\%), knowledge absorbed purely from reading. Third, the multiple-choice gains appear only after SFT, because the base and CPT checkpoints never learned to answer a chat prompt with a single letter. As in v1, SFT gives back part of the CPT gain in BPC. Because v2 changes the base, the data and the recipe at once, these results show what the combination achieves rather than which change matters most; Supplementary Section~\ref{sec:sup-cmp} separates them as far as our data allow.
+
+\section{Grounding answers in Wikipedia}\label{sec:rag}
+Even v2 answers only a quarter of unseen factual questions correctly from memory: it says Jinnah was born in 1930. Rather than ask a 0.8B model to memorise more, the demo retrieves a passage at answer time~\cite{rag}, but in a form the model already knows.
+
+\para{Routing.} Each message is first routed. Questions about \lafz\ itself get a fixed answer, plain arithmetic is computed exactly, factual questions (a question word, no task verb, under 200 characters) go to retrieval, and everything else goes to the model unchanged.
+
+\para{Retrieval.} Candidate pages come from title spans of the question, following redirects (\ur{قائد اعظم} resolves to \ur{محمد علی جناح}), and from a four-page full-text search of Urdu or English Wikipedia. Each sentence is scored by the share of question words it covers, with a bonus for pages the question names, a check that \emph{when} questions get a date and \emph{how much} questions a number, and a guard against ordinals (``the second highest'' does not answer ``the highest''). Pages the question does not name must cover every question word. The two best sentences and the page's lead, at most 650 characters, form the passage.
+
+\para{Reading, as trained.} The passage is given to the model in the exact format of its reading-comprehension SFT rows, \ur{متن: "\dots" سوال: \dots}. v2 saw 16,058 such rows, 1,387 of them with a passage that lacks the answer and the target reply ``not in the text''. If the reply begins that way, the demo discards the passage and answers from memory without citing a source; otherwise the source is shown under the answer. We switch the repetition penalty off for grounded answers, because it also penalises tokens of the prompt and made v1 copy 1877 as 1879.
+
+\begin{table}[t]
+\centering\small
+\caption{The 847 held-out fact questions, asked through the deployed demo with the lookup off and on; replies are cut at 300 characters and graded by the same string-matching rule as Table~\ref{tab:v2}, which undercounts paraphrases (``the somoni'' for ``the Tajikistani somoni'').}
+\label{tab:rag}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & All & Urdu & English \\
+\midrule
+From memory & \LKoff & \LKoffUr & \LKoffEn \\
+With the lookup & \textbf{\LKon} & \textbf{\LKonUr} & \textbf{\LKonEn} \\
+\midrule
+Passage used (\%) & \LKused & \LKusedUr & \LKusedEn \\
+Fixed / broken by it & \LKfixed\,/\,\LKbroken & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/lookup.pdf}
+\caption{Accuracy of v2 on the held-out facts by relation (relations with at least 30 questions), from memory and with the Wikipedia lookup. \LKrelcaption}
+\label{fig:lookup}
+\end{figure*}
+
+\para{Effect.} On the held-out facts the lookup raises accuracy from \LKoff\% to \LKon\% (Table~\ref{tab:rag}). \LKsentence\ Figure~\ref{fig:lookup} shows the effect for each relation.
+
+\para{Deployment.} The chat page is a free static Hugging Face Space whose menu offers both v1 and v2, each with the same retrieval; the models and the retrieval run on a Modal GPU that scales to zero after five minutes idle, so a first message waits 15--20\,s and later replies take 1--3\,s. The same server also exposes a Gradio interface.
+
+\section{Failure cases}\label{sec:fail}
+\para{Fluent but wrong facts.} This is the main weakness of both versions. From memory, v1 named Lahore as Pakistan's capital and v2 still dates Jinnah's birth to 1930 and credits the anthem to Iqbal. Facts that v1 handles in English are often lost in Urdu (Urdu QA at most 6 of 20 against 14 of 20 in English), suggesting that a small model learns the surface of a language faster than it links that language to what it knows. Retrieval fixes many of these errors but inherits Wikipedia's coverage: in English, v2 names the anthem's composer, Chagla, although the passage also names its lyricist.
+
+\para{Language consistency.} Both versions answer Urdu-script prompts in Urdu and English prompts in English, but both reply to Roman Urdu in English, probably because it shares the Latin script with English and is rare in their training data. v2 also prefixes an Urdu arithmetic answer with an English ``Reasoning:'' line, a format it learned from the 2,927 Traversaal reasoning rows that begin that way.
+
+\para{Arithmetic and translation drift.} Both v1 models answered Rs~600 instead of Rs~440 for two litres of milk at Rs~220. Translations into Urdu keep the structure but alter details (``before dinner'' became ``after noon'') and occasionally mix a Latin-script word into Urdu.
+
+\para{Poetry and forgetting.} Neither version writes good original Urdu verse; asked for Ghalib, v2 produces lines Ghalib never wrote. In both versions SFT worsens raw-text BPC or perplexity, a mild forgetting of plain text that CPT alone did not cause.
+
+\section{Limitations and conclusion}
+The judged test is small (60 prompts) and graded by LLMs, without human review of every grade; each setting was trained once, with one seed; half of v1's SFT data was written by a teacher model; v2 was not graded on the judge sheet; and v2's comparison with v1 confounds base model, data and recipe.
+
+We adapted Qwen2.5-0.5B into \lafz, an assistant that answers in the language of the prompt. CPT works for Urdu, and a 25\% English replay buffer prevents forgetting, which appears only when English is removed entirely. SFT matters most for answer quality, lifting both of our models far above the official instruct model, while CPT before SFT improves perplexity far more than judged answers. Beyond the brief, a stronger base and open data roughly double reading comprehension and factual accuracy, and retrieval presented in the trained reading format turns a fluent but unreliable model into one that cites its sources.
+
+\begingroup
+\small
+\setlength{\itemsep}{0pt}
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{1pt}
+\bibitem{qwen25} Qwen Team. Qwen2.5 technical report. arXiv:2412.15115, 2024.
+\bibitem{qwen35} Qwen Team. Qwen3.5-0.8B-Base. \url{https://huggingface.co/Qwen/Qwen3.5-0.8B-Base}, 2026.
+\bibitem{ibrahim2024} A.~Ibrahim et al. Simple and scalable strategies to continually pre-train large language models. \emph{TMLR}, 2024.
+\bibitem{lora} E.~J. Hu et al. LoRA: Low-rank adaptation of large language models. \emph{ICLR}, 2022.
+\bibitem{judge} L.~Zheng et al. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. \emph{NeurIPS}, 2023.
+\bibitem{gdn} S.~Yang, J.~Kautz, A.~Hatamizadeh. Gated delta networks: Improving Mamba2 with delta rule. \emph{ICLR}, 2025.
+\bibitem{fineweb2} G.~Penedo et al. FineWeb2: One pipeline to scale them all. arXiv:2506.20920, 2025.
+\bibitem{uqa} S.~Arif et al. UQA: Corpus for Urdu question answering. \emph{LREC-COLING}, 2024.
+\bibitem{xlsum} T.~Hasan et al. XL-Sum: Large-scale multilingual abstractive summarization for 44 languages. \emph{Findings of ACL}, 2021.
+\bibitem{aya} S.~Singh et al. Aya dataset: An open-access collection for multilingual instruction tuning. \emph{ACL}, 2024.
+\bibitem{smoltalk} L.~B. Allal et al. SmolLM2: When smol goes big. arXiv:2502.02737, 2025.
+\bibitem{wikidata} D.~Vrande\v{c}i\'{c}, M.~Kr\"{o}tzsch. Wikidata: A free collaborative knowledge base. \emph{CACM}, 2014.
+\bibitem{adam8} T.~Dettmers et al. 8-bit optimizers via block-wise quantization. \emph{ICLR}, 2022.
+\bibitem{urdummlu} MBZUAI. UrduMMLU. \url{https://huggingface.co/datasets/MBZUAI/UrduMMLU}, 2026.
+\bibitem{belebele} L.~Bandarkar et al. The Belebele benchmark: A parallel reading comprehension dataset in 122 language variants. \emph{ACL}, 2024.
+\bibitem{rag} P.~Lewis et al. Retrieval-augmented generation for knowledge-intensive NLP tasks. \emph{NeurIPS}, 2020.
+\bibitem{soup} M.~Wortsman et al. Model soups: Averaging weights of multiple fine-tuned models improves accuracy. \emph{ICML}, 2022.
+\bibitem{wise} M.~Wortsman et al. Robust fine-tuning of zero-shot models. \emph{CVPR}, 2022.
+\end{thebibliography}
+\endgroup
+
+% ======================================================================
+\clearpage
+\onecolumn
+\setcounter{section}{0}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\begin{center}
+{\Large\bfseries Supplementary material}\\[2pt]
+\small A side-by-side comparison of \lafz~v1 and v2, with the details that the six-page report leaves out.
+\end{center}
+
+\section{How the report answers the brief}
+\begin{table}[H]
+\centering\small
+\caption{Each requirement of the project brief and where it is met. v1 is the submission; v2 and the retrieval layer are extensions.}
+\begin{tabular}{@{}p{6.4cm}p{5.0cm}p{4.6cm}@{}}
+\toprule
+Requirement & \lafz~v1 & \lafz~v2 \\
+\midrule
+Base model Qwen2.5-0.5B & yes & no: Qwen3.5-0.8B-Base, by design \\
+CPT on the Assignment 1 corpus, cleaned and deduplicated & yes (Section~2.1) & open corpora instead \\
+20--30\% English replay buffer & 25\% & 25\% \\
+Bilingual SFT with ChatML, replies in the prompt's language & yes & yes (with lapses, Section~9) \\
+LoRA or full fine-tuning; train and validation loss curves & full; Figure~1 & full; Figure~\ref{fig:v2train} \\
+Perplexity before and after CPT & Table~3 & BPC, Table~4 \\
+LLM-as-a-judge, 50+ prompts (QA, summary, translation) & 60 prompts, 2 judges & not graded \\
+Baselines: Qwen2.5-0.5B and Qwen2.5-0.5B-Instruct & both & v1 and the Qwen3.5 base \\
+Research questions 1 and 2 & Section~6 & -- \\
+Code, weights on the Hugging Face Hub, report, Gradio demo & all & all \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{v1 and v2 compared}\label{sec:sup-cmp}
+\begin{table}[H]
+\centering\small
+\caption{Everything that differs between the two versions.}
+\label{tab:diff}
+\begin{tabular}{@{}p{3.0cm}p{5.6cm}p{7.3cm}@{}}
+\toprule
+ & \lafz~v1 & \lafz~v2 \\
+\midrule
+Base model & Qwen2.5-0.5B, 494\,M parameters, 24 full-attention layers & Qwen3.5-0.8B-Base, 752\,M language parameters, Gated DeltaNet and full attention \\
+Vocabulary, fertility & 151k tokens; 3.04 tokens per Urdu word & 248k tokens; 1.98 tokens per Urdu word \\
+Urdu CPT text & 7.5\,M tokens, Assignment 1 corpus & 30.2\,M tokens: Wikipedia, FineWeb-2, Wikisource \\
+English replay & 2.5\,M tokens (25\%) & 10.0\,M tokens (25\%) \\
+Cleaning & NFC, markup, exact duplicates, quality filter & the same, plus letter mapping, boilerplate lines, Wikipedia copies, near-duplicate prefixes \\
+Block length & 1,025 tokens & 2,049 tokens \\
+SFT data & 36,719 rows, about half teacher-written & 61,001 rows, open data and verified facts, no teacher text \\
+Reading-format rows & Urdu reading comprehension among the teacher tasks & 16,058 (UQA and facts with passages, incl.\ 1,387 unanswerable) \\
+Identity & none (``I'm a computer scientist'') & 242 rows \\
+Precision, optimiser & fp16 autocast, AdamW & bf16 autocast, 8-bit AdamW, chunked loss \\
+Hardware, time & one T4, 2.3\,h for the whole pipeline & one RTX 5060 Ti, 5.6\,h CPT and 2.5\,h SFT \\
+Evaluation & perplexity, 60 judged prompts & BPC, UrduMMLU, Belebele, 847 held-out facts, 20 fixed prompts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/v1_v2.pdf}
+\caption{v1 against v2 and its two intermediate checkpoints. Left: accuracy on the multiple-choice tests and the held-out facts; the dotted line marks chance for multiple choice. Right: bits per character on held-out documents. The base and CPT checkpoints sit at chance on multiple choice because they were never taught to answer with a letter; SFT unlocks the knowledge that CPT added.}
+\label{fig:cmp}
+\end{figure}
+
+\para{What the decomposition shows.} The four checkpoints of Figure~\ref{fig:cmp} separate three effects. \emph{Base model:} Qwen3.5 before any training already beats v1 on Urdu and English BPC, which no amount of our adaptation of Qwen2.5 achieved. \emph{Reading:} CPT on 40\,M tokens improves Urdu BPC by 21\% and fact accuracy by 9 points while leaving English unchanged, the same pattern as v1's CPT. \emph{Instruction tuning:} SFT is what turns that knowledge into answers, adding 12 points on UrduMMLU and 26 on Belebele, at a small cost in BPC. The one effect we cannot isolate is how much of the gap between v1 and v2 is due to the larger, cleaner data rather than to the base; the v2 recipe on Qwen2.5-0.5B is prepared (\texttt{LAFZ\_BASE\_MODEL}, \texttt{--keep-heldout}) but not yet trained.
+
+\begin{table}[H]
+\centering\small
+\caption{Replies of both versions to fixed prompts, from memory (no retrieval). \checkmark\ correct, $\times$ wrong.}
+\label{tab:qual}
+\begin{tabular}{@{}p{5.2cm}p{4.9cm}p{5.9cm}@{}}
+\toprule
+Prompt & \lafz~v1 & \lafz~v2 \\
+\midrule
+\ur{پاکستان کا دارالحکومت کیا ہے؟} & \ur{بلوچستان} $\times$ & \ur{اسلام آباد} \checkmark \\
+\ur{لاہور کس صوبے میں ہے؟} & \ur{سندھ} $\times$ & \ur{پنجاب} \checkmark \\
+\ur{کے ٹو کی بلندی کتنی ہے؟} & 10,995 m $\times$ & 8,611 m \checkmark \\
+\ur{قائد اعظم کب پیدا ہوئے؟} & 1206 $\times$ & 1930 $\times$; with retrieval: 1876 \checkmark \\
+\ur{پاکستان کا قومی ترانہ کس نے لکھا؟} & \ur{محمد علی جناح} $\times$ & \ur{علامہ اقبال} $\times$; with retrieval: \ur{حفیظ جالندھری} \checkmark \\
+\ur{آپ کون ہیں؟} & ``My name is State'' $\times$ & introduces itself as \lafz\ \checkmark \\
+Mujhe batao ke Pakistan ka sab se bara sheher kaun sa hai? & a reply about pence and shillings $\times$ & ``Pakistan's most populous city is Karachi.'' (right, but in English) \\
+Two kilos of mangoes at Rs~300 per kilo: total? & Rs~300 $\times$ & $2\times300=600$ \checkmark \\
+Translate into English: \ur{مجھے چائے بہت پسند ہے۔} & ``I really like tea.'' \checkmark & ``I really like tea.'' \checkmark \\
+\ur{اردو میں ایک مختصر نظم لکھیں} & one broken line repeated $\times$ & readable, not much of a poem \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Training and data details}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/v2_training.pdf}
+\caption{Training of \lafz~v2. (a) CPT loss falls from 2.65 to about 2.2 over 613 steps of 65.5k tokens. (b) SFT training loss and validation loss (blue); the dashed line marks the end of the first epoch. Validation loss falls from 1.32 to 1.035 in the first epoch and stays flat (1.040) in the second, so a second epoch adds little.}
+\label{fig:v2train}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{The v2 instruction mix after removing about 3,000 duplicates; 600 further rows are kept for validation loss.}
+\label{tab:mix}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Source & Rows & Purpose \\
+\midrule
+Traversaal Urdu Instruct, balanced over 7 categories & 24,755 & general Urdu tasks \\
+UQA (Urdu SQuAD 2.0), answerable and unanswerable & 9,896 & reading a passage, copying names and numbers \\
+Wikidata facts, closed book (1,586 as two-turn chats) & 7,284 & countries, Pakistani people and places, rivers, books \\
+Wikidata facts with their Wikipedia passage & 4,775 & answering from a passage \\
+Wikidata facts with a passage that lacks the answer & 1,387 & saying ``not in the text'' \\
+SmolTalk (English) & 7,631 & keeping English \\
+XL-Sum Urdu news summaries & 3,971 & summarisation \\
+Aya dataset, human-written Urdu & 537 & natural Urdu \\
+Verses from Urdu Wikisource, with the poet's name & 523 & quoting poetry instead of inventing it \\
+Identity rows & 242 & questions about \lafz \\
+\midrule
+Total & 61,001 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{v1 judge scores out of 20 for each task (Claude / GPT).}
+\label{tab:task}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model & Urdu QA & Urdu transl. & Urdu summary & English QA & English transl. & English summary \\
+\midrule
+Base & 1 / 2 & 0 / 0 & 0 / 0 & 5 / 5 & 0 / 0 & 4 / 7 \\
+Instruct & 4 / 5 & 0 / 0 & 0 / 0 & 10 / 12 & 0 / 0 & 11 / 9 \\
+Direct SFT & 5 / 6 & \textbf{7 / 8} & \textbf{11 / 10} & 14 / 14 & 11 / 11 & \textbf{17 / 15} \\
+\lafz~v1 & \textbf{6 / 6} & 5 / 5 & 10 / 10 & 14 / 14 & \textbf{14 / 14} & 16 / 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Weight merging (v1)}
+Averaging finished weights, with no further training, offers a cheap way to trade fluency for skill~\cite{soup,wise}. A 50/50 soup of \lafz\ and direct SFT, and WiSE blends of \lafz\ with the CPT-only model at 70/30 and 50/50, were judged on the same 60 prompts, with \lafz\ graded again as a control (Table~\ref{tab:merge}). Mixing the CPT model back in lowers perplexity in both languages, recovering some of the English that SFT lost, but each step towards CPT lowers the judge score. Lower perplexity did not mean better answers, so the demo keeps \lafz. The judges agreed exactly on 156 of 183 grades (85\%).
+
+\begin{table}[H]
+\centering\small
+\caption{Weight merging on v1. Perplexity on held-out text, judge scores out of 120.}
+\label{tab:merge}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Urdu PPL & English PPL & Claude & GPT \\
+\midrule
+\lafz~v1 & 17.6 & 34.8 & \textbf{65} & \textbf{68} \\
+Soup: \lafz\ + direct SFT, 50/50 & 18.1 & 33.4 & 60 & 64 \\
+WiSE: \lafz\ + CPT, 70/30 & \textbf{16.7} & 30.9 & 50 & 54 \\
+WiSE: \lafz\ + CPT, 50/50 & 16.9 & \textbf{29.4} & 45 & 52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducibility}
+Every number in this report is produced by scripts in the repository: \texttt{pipeline/} and \texttt{ablation/} for v1 (also run as Kaggle notebooks), \texttt{v2/fetch.py}, \texttt{build\_cpt.py}, \texttt{build\_sft.py}, \texttt{train.py} and \texttt{evaluate.py} for v2, \texttt{v2/eval\_lookup.py} for Table~\ref{tab:rag}, and \texttt{report/figures.py} for the figures. All data sources are open and listed with their licences in \texttt{v2/SOURCES.md}. The seed is 417 everywhere, and both stages of v2 resume from checkpoints, so an interrupted run continues where it stopped.
+
+\end{document}

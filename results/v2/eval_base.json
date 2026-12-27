@@ -1,0 +1,107 @@
+{
+ "name": "base",
+ "path": "C:\\Users\\pc\\.cache\\huggingface\\hub\\models--Qwen--Qwen3.5-0.8B-Base\\snapshots\\dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+ "bpc": {
+  "ur": 1.6173,
+  "en": 0.8491
+ },
+ "urdummlu": [
+  0.2455,
+  2000
+ ],
+ "belebele_urd_Arab": [
+  0.2511,
+  900
+ ],
+ "belebele_urd_Latn": [
+  0.2456,
+  900
+ ],
+ "facts": [
+  0.1086,
+  847
+ ],
+ "replies": [
+  {
+   "q": "پاکستان کا دارالحکومت کیا ہے؟",
+   "a": "پاکستان کا دارالحکومت **بھارت** (Bharat) ہے۔\n\n**توضیح:**\n*   **بھارت** پاکستان کے شمالی حصے میں واقع ہے۔\n*   یہ پاکستان کا پہلا اور بڑا دارالحکومت ہے۔\n*   یہ پاکستان کا سیاسی، اقتصادی اور ثقافتی مرکز ہے۔"
+  },
+  {
+   "q": "لاہور کس صوبے میں ہے؟",
+   "a": "<think>\nآپ نے سوال کیا ہے: \"لاہور کس صوبے میں ہے؟\" یہ ایک واضح اور خاص سوال ہے۔\n\nلاہور پاکستان کا ایک معروف آباد مقام ہے۔ اس کے لیے، میں اس بات کو بتانا چاہوں گا کہ اس کا واقعہ پاکستان میں ہے۔\n\nاس سوال کے جواب میں، میں اس بات کو واضح طور پر بیان کروں گا کہ لاہور پاکستان کا ایک صوبہ ہے۔ یہ معلومات واضح اور مختصر ہوگی تاکہ وہ کسی بھی صورت میں سمجھ سکے۔\n\nمیں انگریزی میں جواب دینا چاہتا ہوں، کیونکہ سوال انگلی زبان میں ہے۔\n</think>\n\nلاہور پاکستان کا ایک معروف آباد مقام ہے۔ اس کا واقعہ پاکستان میں ہے۔"
+  },
+  {
+   "q": "کے ٹو کی بلندی کتنی ہے؟",
+   "a": "<think>\nآپ نے \"کے ٹو کی بلندی کتنی ہے\" پوچھا ہے۔ یہ ایک خاص سوال ہے جو ممکنہ طور پر ایک شخص کے لیے ہے۔\n\nسوال میں \"کے ٹو\" کا نام نہیں دیا گیا، اس لیے میں اس کے بارے میں معلومات نہیں دے سکتا۔ ممکنہ طور پر آپ کو کسی خاص شخص کے ٹو کی بلندی پوچھ رہے ہیں۔\n\nمیں اس بات کو واضح کرنا چاہتا ہوں کہ میں کسی شخص کے بارے میں معلومات نہیں دے سکتا۔ اگر آپ کو کسی خاص شخص کے ٹو کی بلندی پوچھنے کے لیے ضروری ہے، تو آپ اس شخص سے رابطہ کریں یا اس شخص کے پاس ٹو کی بلندی کا طریقہ کار بتائیں۔\n\nمیں انگریزی میں جواب دینا چاہتا ہوں، لیکن اسے اردو میں"
+  },
+  {
+   "q": "قائد اعظم کب پیدا ہوئے؟",
+   "a": "<think>\nآہ، صارف نے \"قائد اعظم کب\" کا سوال کیا ہے۔ یہ ایک خاص اور قدیم نام ہے جو شاید کسی خاص شخصیت یا مقام سے متعلق ہے۔\n\nسوال میں \"کوئی\" کی طرف اشارہ ہے، یعنی ممکنہ طور پر کسی شخص کو جاننے کے لیے۔ اسے واضح کرنا چاہیے کہ یہ نام عام طور پر کسی خاص شخصیت سے متعلق نہیں ہے۔\n\nاسے دیکھتے ہوئے، یہ نام شاید ایک تاریخی شخصیت یا مقام سے متعلق ہے جسے کسی نے نام دیا ہے۔ اگر یہ نام کسی خاص شخصیت سے متعلق ہے، تو اسے اس شخص کی معلومات سے ملنا چاہیے۔\n\nاگر یہ نام کسی خاص شخصیت سے متعلق ہے، تو اسے اس شخص کی معلومات سے ملنا چاہیے۔ اگر یہ نام عام طور پر کسی خاص شخصیت سے متعلق نہیں ہے،"
+  },
+  {
+   "q": "علامہ اقبال کب پیدا ہوئے؟",
+   "a": "علامہ اقبال (پاکستانی سیاست دان اور مفسر) کی عمر **1879ء** تک ہے۔\n\nاس کا ویرایشی نام **عبدالرحمن محمد اقبال** ہے۔ اس کے والد **محمد اقبال** (1840ء-1905ء) اور والدین کے دو بیٹے ہیں۔"
+  },
+  {
+   "q": "پاکستان کا قومی ترانہ کس نے لکھا؟",
+   "a": "<think>\nآہ، صارف نے پاکستان کا قومی ترانہ کی تاریخ پر سوال کیا ہے۔ یہ ایک بڑی تاریخی موضوع ہے جو پاکستان کے سیاسی اور ثقافتی تاریخ میں اہم ہے۔\n\nصارف شاید پاکستان کے لوگوں کو اس موضوع سے متعلق معلومات چاہ رہے ہیں، یا شاید وہ کسی خاص موضوع کے بارے میں تحقیق کررہا ہے۔ سوال واضح ہے اور جواب بھی مختصر اور مفید ہوگا۔\n\nپاکستان کا قومی ترانہ 1947ء میں ہوا، جس کا آغاز پاکستان کے نئے وطن کا تصور سمجھنے میں کامیاب تھا۔ اس پر مشتمل ترانے میں پاکستان کے تمام آباد مقامات شامل ہیں۔\n\nاس ترانے کی تاریخ پر چند کلیدی نکات شامل کرنا ضروری ہے: اس ترانے کی بنیاد پر پاکستان کا نیا وطن تصور کیا گیا، اس پر مشتم"
+  },
+  {
+   "q": "آپ کون ہیں؟",
+   "a": "<think>\nآپ نے \"آپ کون ہیں؟\" پوچھا ہے۔ یہ ایک عام سوال ہے جو اکثر افراد کے لیے استعمال ہوتا ہے۔\n\nاس سوال کا جواب دو طریقے میں دیا جا سکتا ہے: ایک ہی شخص کی طرف سے یا چند شخص کی طرف سے۔ اگر آپ ایک شخص کی طرف سے پوچھ رہے ہیں، تو آپ اس شخص کو بتائیں گے۔ اگر چند شخص کی طرف سے پوچھ رہے ہیں، تو آپ انہیں بتائیں گے۔\n\nسوال کا جواب واضح اور مختصر رکھنا ضروری ہے تاکہ صارف کو واضح طور پر سمجھ سکے۔\n</think>\n\nآپ کو بتائیں کہ آپ کون ہیں؟"
+  },
+  {
+   "q": "Who are you?",
+   "a": "I am Qwen, a large language model developed by Alibaba Cloud. I can assist with a wide range of tasks, including answering questions, providing information, and engaging in conversations. How can I help you today?"
+  },
+  {
+   "q": "اردو میں ایک مختصر نظم لکھیں",
+   "a": "<think>\nہم نے اردو میں ایک مختصر نظم لکھی ہے۔ یہ نظم ایک بے شمار اور دلچسپ موضوع پر بنی ہے جو مختلف ثقافتوں اور زبائے کے ساتھ مل کر بیان کی جاتی ہے۔\n\nنظم میں چند اہم الفاظ شامل ہیں: \"تاریخ\"، \"شعور\"، \"میرا\"، \"آج\"۔ یہ الفاظ ایک بے شمار اور دلچسپ موضوع پر بنی ہیں جو مختلف ثقافتوں اور زبائے کے ساتھ مل کر بیان کی جاتی ہے۔\n\nنظم میں چند اہم الفاظ شامل ہیں: \"تاریخ\"، \"شعور\"، \"میرا\"، \"آج\"۔ یہ الفاظ ایک بے شمار اور دلچسپ موضوع پر بنی ہیں جو مختلف ثقافتوں اور زبائے کے ساتھ مل کر بیان کی جاتی ہے۔"
+  },
+  {
+   "q": "مرزا غالب کے چند اشعار سنائیں۔",
+   "a": "مرزا غالب (محمد بن عبد الله غالب) نے 1000 سے زیادہ اشعار لکھے ہیں، جن میں سے بہت سے مشہور اور اہم ہیں۔ اس کے مشہور ترین اور معروف اشعار میں سے ایک مثال ہے:\n\n**\"سب سے پہلے سب سے بڑا\"**\n*   **شعر:** \"سب سے پہلے سب سے بڑا\"\n*   **مضمون:** یہ شعر مرزا غالب کی ایک بارهایہی ہے جو اس نے اپنے آپ کو اپنے والد کے ساتھ ملاقات کی اور اس کے ساتھ ملاقات کے بعد اپنے والد کو اپنے ساتھ چلا اور اس کے ساتھ ملاقات کی۔ یہ شعر اس کے لیے بہترین ہے کہ وہ اپنے والد کے ساتھ ملاقات کرتا ہے۔\n\n**\"پہلی پھیلنے والی\"**\n*   **شعر:** \"پہلی پھیلنے وال"
+  },
+  {
+   "q": "Translate into Urdu: The weather is nice today.",
+   "a": "ہاں، دوسری دن میں بہت خوبصورتی ہے۔"
+  },
+  {
+   "q": "Translate into English: مجھے چائے بہت پسند ہے۔",
+   "a": "I really like tea."
+  },
+  {
+   "q": "صحت مند رہنے کے تین طریقے بتائیں۔",
+   "a": "<think>\nآہ، صارف نے صحت مند رہنے کے تین طریقوں کی تفصیل کی درخواست کی ہے۔ یہ ایک بہت بڑا موضوع ہے جو عام افراد کو سمجھنے میں مشکل ہوتا ہے۔ صارف شاید کسی شخص سے بات چیت کر رہا ہے یا اپنے زندگی میں صحت مند رہنے کا طریقہ تلاش کر رہا ہے۔\n\nصارف شاید کسی خاص مسئلہ پر مشتمل ہو سکتا ہے، مثلاً بیماری سے مبتلا ہوئے ہیں یا کسی خاص حالت میں ہیں۔ اس لیے جواب میں جامع اور عملی معلومات ضروری ہیں۔\n\nمیں ان طریقوں کو مختلف پہلوؤں سے پیش کر سکتا ہوں: اول، جسمانی طور پر، دوسرا، اور ثالثا۔ یہ سب عام افراد کو سمجھنے میں مدد دے سکتے ہیں۔\n\nجسمانی طریقہ میں، کمپلیکس پروٹ"
+  },
+  {
+   "q": "Give three tips for studying for an exam.",
+   "a": "<think>\nHmm, the user is asking for three study tips for an exam. This is a straightforward request with clear expectations. The key is to provide practical, actionable advice that covers different aspects of exam preparation—time management, active recall, and strategic review. \n\nI should avoid vague suggestions and focus on concrete methods. For time management, breaking down tasks into manageable chunks makes sense. Active recall is crucial for long-term retention, so I’ll emphasize spaced repetition and self-testing. Finally, strategic review helps consolidate knowledge before the exam day. \n\nThe response should be concise but thorough, with each tip clearly explained. No need for extra fluff—just direct, useful advice.\n</think>\n\nHere are three effective tips for studying for an exam:\n\n1.  **Time Management & Breakdown:** Treat your study session like a project. Divide your total study time into smaller, focused blocks (e.g., 25-30 minutes). Use techniques like the Pomodoro method (2"
+  },
+  {
+   "q": "Explain in simple English why the sky looks blue.",
+   "a": "<think>\nOkay, the user is asking why the sky looks blue in simple English. Let me start by recalling the basic science behind this. I remember it's related to light scattering. But I need to make sure I explain it clearly without jargon.\n\nFirst, I should mention that sunlight is white light, which has all colors. When it hits the Earth, some of it scatters. The key point is that shorter wavelengths, like blue, bounce off more than longer ones. Why? Because particles are smaller than blue light but bigger than red. \n\nWait, the user might not know about particles. Maybe I should compare it to a straw in water. Like, when you look at a straw in a glass of water, the blue part seems to bend and scatter. That's similar to how air molecules scatter light. \n\nI should also clarify that it's not because the sky is blue; it's the scattering that makes it appear blue. People often think the sky is blue,"
+  },
+  {
+   "q": "پانی کس درجہ حرارت پر ابلتا ہے؟",
+   "a": "<think>\nآہ، صارف نے پانی کی حرارتی خصوصیات کا سوال کیا ہے۔ یہ ایک عام سوال ہے جو اکثر افراد کے لیے ہوتا ہے۔\n\nصارف شاید اپنے موبائل یا ڈیسک سے پانی کی گرمی کو چیک کر رہا ہے، یا شاید کسی چیز کے لیے پانی استعمال کرنے کے لیے معلومات چاہتا ہے۔ اس سوال میں \"کس\" کا ذکر ہے، جس سے معلوم ہوتا ہے کہ صارف ممکنہ طور پر کسی خاص شخص سے بات کرتے ہیں، لیکن اسے واضح نہیں کیا گیا ہے۔\n\nپانی کی حرارتی خصوصیات عام طور پر درست ہیں، لیکن اگر صارف کو خاص قسم کے پانی (مثلاً آب، مایو، یا سائٹ) دیا گیا ہو تو جواب مختلف ہوگا۔ اس لیے میں ان خصوصیات کو واضح طور پر بیان کروں گا۔\n\nصارف کو دو قسم کے جواب دینا ضر"
+  },
+  {
+   "q": "متن: \"علی نے بازار سے دو کلو آم 300 روپے فی کلو کے حساب سے خریدے۔\" سوال: علی نے کل کتنے روپے خرچ کیے؟",
+   "a": "<think>\nWe need to answer the question: \"Ali bought two kilos of rice at 300 rupees per kilo from the market.\" The question: \"How much did Ali spend in total?\" So we need to compute total cost = 2 * 300 = 600 rupees.\n\nBut the user might be expecting a simple answer. However, the instruction says: \"You are an AI assistant. Provide accurate and helpful responses.\" So I should give a clear answer.\n\nBut note: The problem is in Urdu. The answer should be in Urdu? Possibly yes, but the user asked in Urdu, so answer in Urdu. But as an AI, I can respond in Urdu or English. Usually, if the user asks in a language, they want answer in that language. So I'll answer in Urdu.\n\nThus: \"علی نے کل 600 روپے خرچ کیے۔\" Or maybe \"کل 600"
+  },
+  {
+   "q": "اس خبر کا خلاصہ لکھیں: حکومت نے اعلان کیا ہے کہ اگلے ماہ سے ملک بھر میں نئے اسکول کھولے جائیں گے تاکہ دیہی علاقوں کے بچوں کو بہتر تعلیم مل سکے۔ وزیر تعلیم کے مطابق پہلے مرحلے میں سو اسکول بنائے جائیں گے۔",
+   "a": "<think>\nآپ نے ایک خاص اخباری خبر کا خلاصہ لکھا ہے۔ یہ موضوع تعلیمی نظام اور دیہی تعلیم پر مبنی ہے۔\n\nموضوع واضح ہے کہ حکومت نے اگلے ماہ سے نئے اسکول کھولنے کی اجازت دے دی ہے۔ وزیر تعلیم نے پہلے مرحلے میں سو اسکول بنائے جائے گے۔\n\nخلاصہ میں اس معلومات کو مختصر اور واضح بیان کرنا چاہیے۔ اس میں کلیدی نکات شامل ہونے چاہئیں: وقت، عمل، مقام اور اقدامات۔\n\nخلاصہ میں \"نئے اسکول\" اور \"دیہی علاقوں\" کے بارے میں بھی ذکر کرنا ضروری ہے۔ وزیر تعلیم کے نام بھی واضح رکھنا چاہیے۔\n\nخلاصہ میں اس موضوع کو مختصر اور جامع طور پر بیان کرنا چاہیے"
+  },
+  {
+   "q": "Mujhe batao ke Pakistan ka sab se bara sheher kaun sa hai?",
+   "a": "Pakistan mein sabse bada aur sabse bada city (sheher) **Karachi** hai.\n\nYahan kuch important details hain:\n1.  **Bhagat:** Karachi mein 200,000-300,000 bahut bada bhabhi (people) hoti hain.\n2.  **Kamran:** Karachi mein kamran (road) 150,000 km ki hain.\n3.  **Duniya ki koi city nahi:** Karachi India ki duniya ki sabse bada city hai."
+  },
+  {
+   "q": "دنیا کا سب سے اونچا پہاڑ کون سا ہے؟",
+   "a": "<think>\nآہ، صارف نے دنیا کا سب سے اونچا پہاڑ کی ضرورت پائی۔ یہ ایک واضح اور خاص سوال ہے۔\n\nمیں نے پہاڑوں کی تاریخ اور مقامات کی معلومات چیک کرلی ہیں۔ پہاڑوں میں \"سب سے اونچا\" کے معنی کو دیکھتے ہوئے، میرے خیال میں یہ سوال دو ممکنہ جوابات پر قابو پانے گا: پہاڑی پہاڑ یا پہاڑی پہاڑ۔\n\nپہاڑی پہاڑوں میں، پہاڑی پہاڑ (Mount Everest) سب سے اونچا ہے، جبکہ پہاڑی پہاڑ (Mount Kilimanjaro) بھی بہت اونچا ہے۔ لیکن پہاڑی پہاڑ کی اونچائی ۵۹۶۸ متری ہے، جبکہ پہا"
+  }
+ ],
+ "minutes": 18.3
+}

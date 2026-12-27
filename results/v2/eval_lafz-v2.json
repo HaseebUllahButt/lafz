@@ -1,0 +1,107 @@
+{
+ "name": "lafz-v2",
+ "path": "C:/Users/pc/lafz-data/runs/lafz-v2",
+ "bpc": {
+  "ur": 1.364,
+  "en": 0.9056
+ },
+ "urdummlu": [
+  0.3565,
+  2000
+ ],
+ "belebele_urd_Arab": [
+  0.4989,
+  900
+ ],
+ "belebele_urd_Latn": [
+  0.3,
+  900
+ ],
+ "facts": [
+  0.2538,
+  847
+ ],
+ "replies": [
+  {
+   "q": "پاکستان کا دارالحکومت کیا ہے؟",
+   "a": "پاکستان کا دارالحکومت اسلام آباد ہے۔"
+  },
+  {
+   "q": "لاہور کس صوبے میں ہے؟",
+   "a": "لاہور صوبہ پنجاب میں ہے۔"
+  },
+  {
+   "q": "کے ٹو کی بلندی کتنی ہے؟",
+   "a": "کے ٹو کی بلندی 8611 میٹر ہے۔"
+  },
+  {
+   "q": "قائد اعظم کب پیدا ہوئے؟",
+   "a": "قائد اعظم 1930ء کو پیدا ہوئے۔"
+  },
+  {
+   "q": "علامہ اقبال کب پیدا ہوئے؟",
+   "a": "علامہ اقبال 1877ء کو پیدا ہوئے۔"
+  },
+  {
+   "q": "پاکستان کا قومی ترانہ کس نے لکھا؟",
+   "a": "پاکستان کا قومی ترانہ علامہ اقبال نے لکھا۔"
+  },
+  {
+   "q": "آپ کون ہیں؟",
+   "a": "میں لفظ ہوں، اردو اور انگریزی کا ایک چھوٹا معاون۔ مجھے نسٹ کے CS-417 کورس کے طلبہ نے بنایا ہے۔ میں سوالوں کے جواب، ترجمہ، خلاصہ اور لکھنے میں مدد کر سکتا ہوں۔ میں چھوٹا ماڈل ہوں، اس لیے اہم باتوں کی تصدیق ضرور کریں۔"
+  },
+  {
+   "q": "Who are you?",
+   "a": "I am Lafz, a small Urdu and English assistant made by students of the CS-417 course at NUST. I can answer questions, translate, summarise and help with writing. I am a small model, so please check important facts."
+  },
+  {
+   "q": "اردو میں ایک مختصر نظم لکھیں",
+   "a": "پیارے دوست،\nآپ کی تلاش میں کیا ہے؟\nمیرے پاس جواب نہیں ہے\nمگر آپ کے لئے یہ ہے جواب"
+  },
+  {
+   "q": "مرزا غالب کے چند اشعار سنائیں۔",
+   "a": "مرزا غالب کے یہ اشعار پیش ہیں:\nہے دل میں جو گمان ہے وہی ہے دل میں\nجو کچھ ہے وہی ہے دل میں"
+  },
+  {
+   "q": "Translate into Urdu: The weather is nice today.",
+   "a": "آج موسم بہت خوشگوار ہے۔"
+  },
+  {
+   "q": "Translate into English: مجھے چائے بہت پسند ہے۔",
+   "a": "I really like tea."
+  },
+  {
+   "q": "صحت مند رہنے کے تین طریقے بتائیں۔",
+   "a": "صحت مند رہنے کے لئے روزانہ ورزش کرنا، متوازن غذا کھانا، اور باقاعدگی سے طبی معائنہ کروانا اہم ہیں۔"
+  },
+  {
+   "q": "Give three tips for studying for an exam.",
+   "a": "1. **Create a study schedule**: Make sure to allocate specific times each day for studying, and stick to it as much as possible. This will help you stay focused and make the most of your study time.\n\n2. **Use active recall and spaced repetition**: These methods help reinforce what you've learned and keep the information fresh in your mind. You can also use flashcards or apps like Anki to review information at increasing intervals.\n\n3. **Take regular breaks**: Study sessions should be short and frequent to avoid burnout. Take breaks every 30-45 minutes to clear your mind and recharge. This will improve your concentration and overall productivity during study sessions."
+  },
+  {
+   "q": "Explain in simple English why the sky looks blue.",
+   "a": "The sky looks blue because of something called the \"scattering of light.\" When sunlight hits the Earth, it bounces off the ground and goes back up into the air. But as the sunlight travels through the air, it gets hit with tiny particles like dust, smoke, and water vapor. These particles make a little \"bump\" in the way of the light, which is called \"scattering.\"\n\nThe shorter the light hits these particles, the more it bounces back out in all directions. But the longer the light hits the particles, the less it bounces back out. The sun's light is mostly made up of short waves, like red and orange colors, which are scattered by the Earth's atmosphere a lot. This makes the sky look red or orange when the sun is low on the horizon.\n\nBut the light that makes the sky look blue is the part that's not scattered as much. It's the longer waves, like violet and blue colors. These colors are"
+  },
+  {
+   "q": "پانی کس درجہ حرارت پر ابلتا ہے؟",
+   "a": "پانی 100 ڈگری سیلسیس یا اس سے زیادہ درجہ حرارت پر ابلتا ہے۔"
+  },
+  {
+   "q": "متن: \"علی نے بازار سے دو کلو آم 300 روپے فی کلو کے حساب سے خریدے۔\" سوال: علی نے کل کتنے روپے خرچ کیے؟",
+   "a": "Reasoning: 2 × 300 = 600\nAnswer: 600 روپے"
+  },
+  {
+   "q": "اس خبر کا خلاصہ لکھیں: حکومت نے اعلان کیا ہے کہ اگلے ماہ سے ملک بھر میں نئے اسکول کھولے جائیں گے تاکہ دیہی علاقوں کے بچوں کو بہتر تعلیم مل سکے۔ وزیر تعلیم کے مطابق پہلے مرحلے میں سو اسکول بنائے جائیں گے۔",
+   "a": "پاکستان کی حکومت نے کہا ہے کہ ملک بھر میں اگلے ماہ سے نئے اسکول کھولے جائیں گے تاکہ دیہی علاقوں کے بچوں کو بہتر تعلیم حاصل ہو۔"
+  },
+  {
+   "q": "Mujhe batao ke Pakistan ka sab se bara sheher kaun sa hai?",
+   "a": "Pakistan's most populous city is Karachi."
+  },
+  {
+   "q": "دنیا کا سب سے اونچا پہاڑ کون سا ہے؟",
+   "a": "دنیا کا سب سے اونچا پہاڑ ماؤنٹ ایورسٹ ہے۔"
+  }
+ ],
+ "minutes": 12.4
+}
