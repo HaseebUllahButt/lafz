@@ -12,7 +12,7 @@ from pathlib import Path
 
 from huggingface_hub import HfFileSystem, hf_hub_download, snapshot_download
 
-BASE = "Qwen/Qwen3.5-0.8B-Base"
+BASE = os.environ.get("LAFZ_BASE_MODEL", "Qwen/Qwen3.5-0.8B-Base")  # Qwen/Qwen2.5-0.5B for the 0.5B build
 FILES = [  # (repo, file, local name)
     ("wikimedia/wikipedia", "20231101.ur/train-00000-of-00001.parquet", "ur_wikipedia.parquet"),
     ("qmmughal/urdu-open-literature", "data/all/train-00000-of-00001.parquet", "ur_literature.parquet"),

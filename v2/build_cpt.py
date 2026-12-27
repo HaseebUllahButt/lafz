@@ -120,6 +120,8 @@ def main():
     ap.add_argument("--ur-tokens", type=float, default=30e6)
     ap.add_argument("--en-tokens", type=float, default=10e6)
     ap.add_argument("--block", type=int, default=2048)
+    ap.add_argument("--keep-heldout", action="store_true",
+                    help="keep the existing heldout.jsonl (so models stay comparable) and never train on its documents")
     args = ap.parse_args()
     data, raw = Path(args.data), Path(args.data) / "raw"
     from transformers import AutoTokenizer
@@ -128,6 +130,10 @@ def main():
     eos = tok.convert_tokens_to_ids("<|endoftext|>")
     rng = random.Random(417)
     stats = Counter()
+    keep = set()
+    if args.keep_heldout and (data / "heldout.jsonl").exists():
+        keep = {json.loads(l)["text"] for l in (data / "heldout.jsonl").open(encoding="utf-8")}
+        print("keeping", len(keep), "held-out documents", flush=True)
 
     ur = list(wikipedia_ur(raw, stats)) + list(fineweb_ur(raw, stats)) + list(literature(raw, stats))
     stats["ur_docs_after_filter"] = len(ur)
@@ -168,7 +174,10 @@ def main():
         batch.clear()
 
     for i, (src, text) in enumerate(docs):
-        if i % 100 == 0 and len(held) < 3000:  # 1% held out, never trained on
+        if keep and text in keep:
+            stats["heldout_kept_" + src] += 1
+            continue
+        if not keep and i % 100 == 0 and len(held) < 3000:  # 1% held out, never trained on
             held.append(dict(src=src, text=text))
             continue
         if tokens[src] < budget[src]:
@@ -182,7 +191,10 @@ def main():
     budget["en_wiki"] = args.en_tokens
     en_docs = list(wikipedia_en(stats, chars=args.en_tokens * 4.6))
     for j, (src, text) in enumerate(en_docs):
-        if j % 100 == 0:
+        if keep and text in keep:
+            stats["heldout_kept_" + src] += 1
+            continue
+        if not keep and j % 100 == 0:
             held.append(dict(src=src, text=text))
             continue
         batch.append((src, text))
@@ -195,11 +207,12 @@ def main():
     n = len(flat) // (args.block + 1)
     blocks = flat[: n * (args.block + 1)].reshape(n, args.block + 1)
     np.save(data / "cpt_train.npy", blocks)
-    with (data / "heldout.jsonl").open("w", encoding="utf-8") as f:
-        for h in held:
-            f.write(json.dumps(h, ensure_ascii=False) + "\n")
+    if not keep:
+        with (data / "heldout.jsonl").open("w", encoding="utf-8") as f:
+            for h in held:
+                f.write(json.dumps(h, ensure_ascii=False) + "\n")
     stats.update({"tokens_" + k: int(v) for k, v in tokens.items()})
-    stats.update(blocks=int(n), block=args.block, heldout_docs=len(held), train_docs=len(train))
+    stats.update(blocks=int(n), block=args.block, heldout_docs=len(held) or len(keep), train_docs=len(train))
     (data / "cpt_stats.json").write_text(json.dumps(dict(sorted(stats.items())), indent=1))
     print(json.dumps(dict(sorted(stats.items())), indent=1))
 

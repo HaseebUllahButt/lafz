@@ -1,11 +1,11 @@
-"""Full-weight training of Lafz v2 (Qwen3.5-0.8B-Base) on one 16 GB GPU.
+"""Full-weight training of Lafz v2 (Qwen2.5-0.5B, or Qwen3.5-0.8B-Base) on one 16 GB GPU.
 
 python v2/train.py cpt INIT OUT [--data DIR]       continued pretraining on cpt_train.npy
 python v2/train.py sft INIT OUT [--data DIR]       instruction tuning on sft_train.jsonl
 
 fp32 master weights with bf16 autocast, 8-bit AdamW (bitsandbytes), gradient checkpointing,
-and a chunked cross-entropy so the 248k-word output layer never holds full logits in memory.
-The vision tower of the checkpoint is frozen and saved unchanged. Training resumes from
+and a chunked cross-entropy so the large output layer never holds full logits in memory.
+For Qwen3.5 the vision tower of the checkpoint is frozen and saved unchanged. Training resumes from
 OUT/resume if it exists. Settings come from environment variables (see the defaults below).
 """
 import argparse
@@ -30,7 +30,7 @@ import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
 SEED = int(os.environ.get("SEED", "417"))
-IM_START, IM_END, EOS = 248045, 248046, 248044
+IM_START = IM_END = EOS = None  # set from the tokenizer in load()
 
 
 def env(name, default, kind=float):
@@ -38,10 +38,14 @@ def env(name, default, kind=float):
 
 
 def load(path):
-    from transformers import AutoModelForImageTextToText, AutoTokenizer
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoModelForImageTextToText, AutoTokenizer
 
+    global IM_START, IM_END, EOS
     tok = AutoTokenizer.from_pretrained(path)
-    model = AutoModelForImageTextToText.from_pretrained(path, dtype=torch.float32).cuda()
+    IM_START, IM_END, EOS = (tok.convert_tokens_to_ids(t) for t in ("<|im_start|>", "<|im_end|>", "<|endoftext|>"))
+    arch = (AutoConfig.from_pretrained(path).architectures or [""])[0]
+    cls = AutoModelForImageTextToText if "ConditionalGeneration" in arch else AutoModelForCausalLM
+    model = cls.from_pretrained(path, dtype=torch.float32).cuda()
     for name, p in model.named_parameters():
         if "visual" in name:  # text-only training: keep the vision encoder as it is
             p.requires_grad_(False)
